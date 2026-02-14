@@ -91,30 +91,32 @@
             document.getElementById('successMessage').classList.remove('active');
         }
 
-        function loadVideo() {
-            const url = document.getElementById('youtubeUrl').value.trim();
-            
-            if (!url) {
-                showMessage('Please enter a YouTube URL');
-                return;
-            }
+function loadVideo() {
+    const url = document.getElementById('youtubeUrl').value.trim();
+    if (!url) { showMessage('Please enter a YouTube URL'); return; }
 
-            const videoId = extractVideoId(url);
-            
-            if (!videoId) {
-                showMessage('Invalid YouTube URL');
-                return;
-            }
+    const videoId = extractVideoId(url);
+    if (!videoId) { showMessage('Invalid YouTube URL'); return; }
 
-            clearMessages();
-            const iframe = document.getElementById('youtubePlayer');
-            iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
-            
-            document.getElementById('videoSection').classList.add('active');
-            document.getElementById('emptyState').style.display = 'none';
-            showMessage('Video loaded!', 'success');
-            window.fetchAndDisplayTopics();
+    clearMessages();
+    const iframe = document.getElementById('youtubePlayer');
+    
+    const origin = window.location.origin;
+    iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&origin=${origin}`;
+    
+    // --- THE FIX: WAIT FOR LOAD ---
+    iframe.onload = function() {
+        console.log("Iframe loaded. Starting JS logic...");
+        if (window.fetchLectureData) {
+            window.fetchLectureData();
         }
+    };
+    // ------------------------------
+
+    document.getElementById('videoSection').classList.add('active');
+    document.getElementById('emptyState').style.display = 'none';
+    showMessage('Video loaded!', 'success');
+}
 
         function jumpToTimestamp(seconds) {
             const iframe = document.getElementById('youtubePlayer');

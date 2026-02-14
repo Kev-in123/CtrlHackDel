@@ -1,6 +1,6 @@
 {
     "segments": [
-        {"start": 0.0, "duration": 4.5, "text": "Today we will learn how to add two-digit numbers using carry-over.", "type": "THEORY"},
+        {"start": 0.0, "duration": 4.5, "text": "Today we will learn how to add two-digit numbers using carry-over.", "type": "RECAP"},
         {"start": 4.5, "duration": 3.2, "text": "For example, let's add 47 + 38 step by step.", "type": "EXAMPLE"},
         {"start": 7.7, "duration": 2.5, "text": "First, add the digits in the ones place: 7 + 8 equals 15.", "type": "SOLUTION"},
         {"start": 10.2, "duration": 1.8, "text": "We write down 5 and carry over 1 to the tens place.", "type": "SOLUTION"},
