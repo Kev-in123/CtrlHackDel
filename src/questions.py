@@ -1,75 +1,134 @@
 import json
 import os
-from pathlib import Path
-import google.generativeai as genai
-from dotenv import load_dotenv  # <-- Step 1: Import this
+import time
+import random
+from google import genai
+from google.genai import types
+from dotenv import load_dotenv
 
-# Load .env file automatically from the current directory
-load_dotenv() 
+load_dotenv()
 
-def generate_questions_from_lecture(input_file: str, output_file: str, num_questions: int = 5):
-    # Configure Gemini API
+
+def generate_questions_from_lecture(
+    input_file: str,
+    output_file: str,
+    num_questions: int = 10,
+    max_input_chars: int = 4000,
+    model: str = "gemini-2.5-flash-lite",
+    max_output_tokens: int = 512,
+    max_attempts: int = 2,
+):
+    """Read lecture text from `input_file`, call Gemini to generate `num_questions`
+    and write a JSON array of objects with keys: question, difficulty (1-10), topic.
+
+    Includes input truncation, token limits, and exponential backoff for rate limits.
+    """
+
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        # Step 2: Clearer error message for the Hackathon
-        raise ValueError("GEMINI_API_KEY not found. Check if your .env file exists in the same folder.")
-    
-    genai.configure(api_key=api_key)
-    # Using 'gemini-2.0-flash' is faster and more cost-effective for 2026
-    model = genai.GenerativeModel("gemini-2.0-flash")
-    
-    with open(input_file, 'r', encoding='utf-8', errors='replace') as f:
-        lecture_content = f.read()
-    
-    # Pre-defined target difficulties on a 1-10 scale
-    target_difficulties = [2, 4, 6, 8, 10][:num_questions]
-    while len(target_difficulties) < num_questions:
-        target_difficulties.append(5) # Fill with medium if needed
+        print("Error: GEMINI_API_KEY not set in environment. Aborting.")
+        return
 
-    questions = []
-    
-    print(f"Generating {num_questions} questions...")
-    for i, diff_level in enumerate(target_difficulties, 1):
-        prompt = f"""
-        Based on this lecture material:
-        {lecture_content}
+    client = genai.Client(api_key=api_key)
 
-        Generate a question with a difficulty of {diff_level}/10. 
-        Return ONLY a JSON object with these keys:
-        {{
-            "question": "...",
-            "answer": "...",
-            "difficulty": {diff_level}
-        }}
-        """
-        
-        try:
-            # We use generation_config to force JSON response format
-            response = model.generate_content(
-                prompt, 
-                generation_config={"response_mime_type": "application/json"}
-            )
-            question_data = json.loads(response.text)
-            questions.append(question_data)
-            print(f"  [✔] Question {i} created (Diff: {diff_level})")
-        except Exception as e:
-            print(f"  [✘] Error on question {i}: {e}")
-            continue
+    try:
+        with open(input_file, "r", encoding="utf-8", errors="replace") as f:
+            lecture_content = f.read()
+    except FileNotFoundError:
+        print(f"Error: Could not find {input_file}")
+        return
+
+    # Truncate long lecture content to avoid excessive input tokens
+    truncated = False
+    if max_input_chars and len(lecture_content) > max_input_chars:
+        lecture_content = lecture_content[:max_input_chars]
+        truncated = True
+
+    # Build strict prompt instructing JSON-only output
+    prompt = f'''
+        You are an assistant that extracts study questions from lecture text. 
+        Generate EXACTLY 
+         {num_questions}
+          JSON objects in an array. 
+        Each object MUST have keys: question (string), difficulty (integer 1-10), topic (string).
+        DO NOT output any extra keys, commentary, or markdown — output must be valid JSON only.
+        Lecture text:
+         {lecture_content}
+              '''
     
-    # Save results
-    output_data = {
-        "source_file": input_file,
-        "total_questions": len(questions),
-        "questions": questions
+    if truncated:
+        prompt += "\n\n[NOTE: Input was truncated to reduce token usage.]"
+
+    response_schema = {
+        "type": "ARRAY",
+        "minItems": num_questions,
+        "items": {
+            "type": "OBJECT",
+            "properties": {
+                "question": {"type": "STRING"},
+                "difficulty": {"type": "INTEGER"},
+                "topic": {"type": "STRING"},
+            },
+            "required": ["question", "difficulty", "topic"],
+        },
     }
-    
-    with open(output_file, 'w', encoding='utf-8') as f:
-        json.dump(output_data, f, indent=2, ensure_ascii=False)
-    
-    print(f"\nDone! Saved to {output_file}")
+
+    for attempt in range(max_attempts):
+        try:
+            print(f"Attempt {attempt + 1}: Generating {num_questions} questions (model={model})...")
+            response = client.models.generate_content(
+                model=model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=response_schema,
+                    temperature=0.2,
+                    max_output_tokens=max_output_tokens,
+                ),
+            )
+
+            # extract text safely
+            text = None
+            if hasattr(response, "text") and response.text:
+                text = response.text
+            else:
+                # fallback to stringifying the object
+                try:
+                    text = json.dumps(response)
+                except Exception:
+                    text = str(response)
+
+            # Try to parse JSON
+            questions_list = json.loads(text)
+
+            # Basic validation
+            if not isinstance(questions_list, list):
+                raise ValueError("API returned JSON that is not an array")
+
+            # Save output
+            with open(output_file, "w", encoding="utf-8") as f:
+                json.dump(questions_list, f, indent=2, ensure_ascii=False)
+
+            print(f"✔ Success! Saved {len(questions_list)} items to {output_file}")
+            if len(questions_list) < num_questions:
+                print("⚠ Warning: fewer questions returned than requested.")
+            return
+
+        except Exception as e:
+            err_str = repr(e)
+            if "429" in err_str or "quota" in err_str.lower() or "rate" in err_str.lower():
+                base = 15
+                wait_time = (2 ** attempt) * base + random.uniform(0, 3)
+                print(f"⚠ Rate limit or quota hit. Retrying in {int(wait_time)}s... ({err_str})")
+                time.sleep(wait_time)
+                continue
+            else:
+                print(f"✘ unexpected error: {err_str}")
+                break
+
 
 if __name__ == "__main__":
-    # Ensure these files exist in your folder!
-    input_file = r"C:\Hackathon\CtrlHackDel\src\misc\out.txt" 
-    output_file = "generated_questions.json"
-    generate_questions_from_lecture(input_file, output_file, num_questions=5)
+    # default paths — adjust as needed
+    input_path = r"C:\Hackathon\CtrlHackDel\src\misc\out.txt"
+    output_path = r"C:\Hackathon\CtrlHackDel\src\questions.json"
+    generate_questions_from_lecture(input_path, output_path)

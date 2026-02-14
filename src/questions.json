@@ -1,1 +1,52 @@
-[]
+[
+  {
+    "question": "When trying to stay dry in the rain, what is the primary factor determining the amount of rain hitting the top of a person?",
+    "difficulty": 3,
+    "topic": "Physics of Rain"
+  },
+  {
+    "question": "According to the text, what is the relationship between horizontal speed and the amount of rain landing on top of a person per second?",
+    "difficulty": 4,
+    "topic": "Physics of Rain"
+  },
+  {
+    "question": "If you are not moving, what is the only source of rain hitting you?",
+    "difficulty": 2,
+    "topic": "Physics of Rain"
+  },
+  {
+    "question": "How does moving horizontally affect the amount of rain you get wet from the side?",
+    "difficulty": 5,
+    "topic": "Physics of Rain"
+  },
+  {
+    "question": "What strategy does the text suggest for staying driest if you are standing still?",
+    "difficulty": 3,
+    "topic": "Physics of Rain"
+  },
+  {
+    "question": "What is the analogy used to explain that the total amount of rain encountered from the side over a given distance is independent of speed?",
+    "difficulty": 6,
+    "topic": "Physics of Rain"
+  },
+  {
+    "question": "How is total wetness calculated based on the lecture text?",
+    "difficulty": 7,
+    "topic": "Physics of Rain"
+  },
+  {
+    "question": "What geometric shape is mentioned in relation to calculating the volume of rain encountered?",
+    "difficulty": 5,
+    "topic": "Physics of Rain"
+  },
+  {
+    "question": "To minimize total wetness when traveling from point A to point B, what should one aim to minimize?",
+    "difficulty": 4,
+    "topic": "Physics of Rain"
+  },
+  {
+    "question": "What is the recommended action to stay driest when getting from one point to another in the rain?",
+    "difficulty": 3,
+    "topic": "Physics of Rain"
+  }
+]
