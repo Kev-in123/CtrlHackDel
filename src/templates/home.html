@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lecture Summarizer</title>
     <link rel="stylesheet" href="static/style.css">
+        <link rel="stylesheet" href="static/curtime.css">
 </head>
 <body>
     <div class="container">
@@ -91,33 +92,65 @@
             document.getElementById('successMessage').classList.remove('active');
         }
 
-function loadVideo() {
-    const url = document.getElementById('youtubeUrl').value.trim();
-    if (!url) { showMessage('Please enter a YouTube URL'); return; }
-
-    const videoId = extractVideoId(url);
-    if (!videoId) { showMessage('Invalid YouTube URL'); return; }
-
-    clearMessages();
-    const iframe = document.getElementById('youtubePlayer');
-    
-    const origin = window.location.origin;
-    iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&origin=${origin}`;
-    
-    // --- THE FIX: WAIT FOR LOAD ---
-    iframe.onload = function() {
-        console.log("Iframe loaded. Starting JS logic...");
-        if (window.fetchLectureData) {
-            window.fetchLectureData();
-        }
+        let lastTriggeredRecap = -1;
+    let currentLectureData = [];
+    window.setLectureData = function(data) {
+        currentLectureData = data;
+        displayTopics(data.map(item => ({
+            title: item.type,
+            timestamp: item.start,
+            color: item.type === 'RECAP' ? '#9013FE' : '#FF7043'
+        })));
     };
-    // ------------------------------
+    function checkRecapTime(currentTime) {
+        const recaps = currentLectureData.filter(item => item.type === "RECAP");
+        recaps.forEach((recap, index) => {
+            const endTime = recap.start + recap.duration;
+            if (currentTime >= endTime && currentTime < endTime + 1 && lastTriggeredRecap !== index) {
+                lastTriggeredRecap = index;
+                pauseVideo();
+                showRecapModal();
+            }
+        });
+    }
+    function showRecapModal() {
+        const modal = document.getElementById('recapModal');
+        modal.style.display = 'flex';
+        document.getElementById('modalContinueBtn').onclick = function() {
+            modal.style.display = 'none';
+            playVideo();
+        };
+    }
+    function pauseVideo() {
+        const iframe = document.getElementById('youtubePlayer');
+        iframe.contentWindow.postMessage(JSON.stringify({event: 'command', func: 'pauseVideo'}), '*');
+    }
+    
+function loadVideo() {
+        const url = document.getElementById('youtubeUrl').value.trim();
+        if (!url) { showMessage('Please enter a YouTube URL'); return; }
 
-    document.getElementById('videoSection').classList.add('active');
-    document.getElementById('emptyState').style.display = 'none';
-    showMessage('Video loaded!', 'success');
-}
+        const videoId = extractVideoId(url);
+        if (!videoId) { showMessage('Invalid YouTube URL'); return; }
 
+        clearMessages();
+        const iframe = document.getElementById('youtubePlayer');
+        const origin = window.location.origin;
+        
+        // Reset the tracker so if they load a new video, the popups work again
+        lastTriggeredRecap = -1;
+
+        iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&origin=${origin}`;
+        
+        iframe.onload = function() {
+            // Trigger topic display immediately on load
+            window.setLectureData(currentLectureData);
+            if (window.fetchLectureData) { window.fetchLectureData(); }
+        };
+        document.getElementById('videoSection').classList.add('active');
+        document.getElementById('emptyState').style.display = 'none';
+        showMessage('Video loaded!', 'success');
+    }
         function jumpToTimestamp(seconds) {
             const iframe = document.getElementById('youtubePlayer');
             const message = {
@@ -169,5 +202,13 @@ function loadVideo() {
         window.displayTopics = displayTopics;
     </script>
     <script src="js/curtime.js"></script>
+    <!-- JOSEF HTML-->
+     <div id="recapModal" class="modal-overlay">
+    <div class="modal-content section">
+        <h2 style="color: #3C3B39; margin-bottom: 20px;">Section Complete</h2>
+        <p style="color: #707070; margin-bottom: 25px;">Ready to continue to the next part of the lecture?</p>
+        <button id="modalContinueBtn">Continue</button>
+    </div>
+</div>
 </body>
 </html>
