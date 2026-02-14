@@ -29,5 +29,6 @@ class Reader():
             output += d['text'] + "\n"
             
 
-        with open("src/out.txt", "w") as f:
+        with open("src/misc/out.txt", "w") as f:
             f.write(str(output))
+
