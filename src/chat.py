@@ -1,6 +1,6 @@
 import os
 import argparse
-from google import genai
+import google.generativeai as genai
 
 
 # Simple .env loader: reads key=value lines and sets them in os.environ
@@ -40,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(description="Generate content with Google GenAI (Gemini API)")
     parser.add_argument("--api-key", help="Google AI API key (can also be set via GEMINI_API_KEY env var)")
     parser.add_argument("--model", default="gemini-3-flash-preview", help="Model to use")
-    parser.add_argument("--prompt", default="Write a short overview of thie history of China", help="Prompt / contents to generate")
+    parser.add_argument("--prompt", default="You are the professor teaching an online lecture, your job is to sound like a professor and explain the content of the lecture in a clear and concise way.", help="Prompt / contents to generate")
     args = parser.parse_args()
 
     # Prefer the explicit CLI arg, fall back to GEMINI_API_KEY from env/.env
@@ -51,11 +51,12 @@ def main():
         print("Missing key inputs argument! To use the Google AI API, provide (`--api-key` or set GEMINI_API_KEY in your environment or .env).")
         raise SystemExit(1)
 
-    # Create the genai client using the provided API key
-    client = genai.Client(api_key=api_key)
+    # Configure the generativeai API key
+    genai.configure(api_key=api_key)
 
-    # Call the model to generate content and print the result
-    response = client.models.generate_content(model=args.model, contents=args.prompt)
+    # Create the GenerativeModel and generate content
+    model = genai.GenerativeModel(model_name=args.model)
+    response = model.generate_content(args.prompt)
     print(response.text)
 
 
