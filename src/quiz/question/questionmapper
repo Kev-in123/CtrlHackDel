@@ -1,0 +1,11 @@
+class QuestionMapper:
+    @staticmethod
+    def map(data):
+        return Question(
+            id=data["id"],
+            topic=data["topic"],
+            difficulty=data["difficulty"],
+            text=data["text"],
+            options=[opt["option"] for opt in data["options"]],
+            correct_index=next(i for i, opt in enumerate(data["options"]) if opt["correct"])
+        )
