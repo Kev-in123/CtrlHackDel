@@ -15,7 +15,7 @@ def generate_questions_from_lecture(
     num_questions: int = 10,
     max_input_chars: int = 4000,
     model: str = "gemini-2.5-flash-lite",
-    max_output_tokens: int = 512,
+    max_output_tokens: int = 2048,
     max_attempts: int = 2,
 ):
     """Read lecture text from `input_file`, call Gemini to generate `num_questions`
@@ -44,21 +44,24 @@ def generate_questions_from_lecture(
         lecture_content = lecture_content[:max_input_chars]
         truncated = True
 
-    # Build strict prompt instructing JSON-only output
+    # Build strict prompt instructing JSON-only output and multiple-choice answers
     prompt = f'''
-        You are an assistant that extracts study questions from lecture text. 
-        Generate EXACTLY 
-         {num_questions}
-          JSON objects in an array. 
-        Each object MUST have keys: question (string), difficulty (integer 1-10), topic (string).
-        DO NOT output any extra keys, commentary, or markdown — output must be valid JSON only.
-        Lecture text:
-         {lecture_content}
-              '''
-    
+You are an assistant that extracts study questions from lecture text.
+Generate EXACTLY {num_questions} JSON objects in an array.
+Each object MUST have keys:
+  - question: string (the question text)
+  - difficulty: integer (1-10)
+  - topic: string (concise conceptual topic)
+  - choices: array of 4 strings (multiple-choice options)
+  - correct_index: integer (0-3, index into choices for the correct answer)
+DO NOT output any extra keys, commentary, or markdown — output must be valid JSON only.
+Ensure the correct answer is plausible and clearly one of the choices.
+Lecture text:
+{lecture_content}
+'''
+
     if truncated:
         prompt += "\n\n[NOTE: Input was truncated to reduce token usage.]"
-
     response_schema = {
         "type": "ARRAY",
         "minItems": num_questions,
@@ -68,8 +71,10 @@ def generate_questions_from_lecture(
                 "question": {"type": "STRING"},
                 "difficulty": {"type": "INTEGER"},
                 "topic": {"type": "STRING"},
+                "choices": {"type": "ARRAY", "minItems": 4, "maxItems": 4, "items": {"type": "STRING"}},
+                "correct_index": {"type": "INTEGER"},
             },
-            "required": ["question", "difficulty", "topic"],
+            "required": ["question", "difficulty", "topic", "choices", "correct_index"],
         },
     }
 
@@ -104,6 +109,23 @@ def generate_questions_from_lecture(
             # Basic validation
             if not isinstance(questions_list, list):
                 raise ValueError("API returned JSON that is not an array")
+
+            # Ensure each item has choices and correct_index; add safe fallbacks when missing
+            for qi, item in enumerate(questions_list):
+                if not isinstance(item, dict):
+                    continue
+                # Choices fallback
+                if 'choices' not in item or not isinstance(item['choices'], list) or len(item['choices']) != 4:
+                    item['choices'] = [f"Option {i+1}" for i in range(4)]
+                    item['correct_index'] = 0
+                else:
+                    # correct_index fallback/normalize
+                    if 'correct_index' not in item or not isinstance(item['correct_index'], int):
+                        # try to find an 'answer' key in item
+                        if 'answer' in item and item['answer'] in item['choices']:
+                            item['correct_index'] = item['choices'].index(item['answer'])
+                        else:
+                            item['correct_index'] = 0
 
             # Save output
             with open(output_file, "w", encoding="utf-8") as f:

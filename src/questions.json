@@ -1,52 +1,122 @@
 [
   {
-    "question": "When trying to stay dry in the rain, what is the primary factor determining the amount of rain hitting the top of a person?",
+    "question": "When caught in the rain without protection, what is the primary factor determining the amount of rain hitting the top of your body?",
     "difficulty": 3,
-    "topic": "Physics of Rain"
+    "topic": "Rain Physics",
+    "choices": [
+      "The speed at which you are walking",
+      "The speed at which you are running",
+      "The duration you spend in the rain",
+      "The amount of time you spend stationary"
+    ],
+    "correct_index": 2
   },
   {
-    "question": "According to the text, what is the relationship between horizontal speed and the amount of rain landing on top of a person per second?",
-    "difficulty": 4,
-    "topic": "Physics of Rain"
-  },
-  {
-    "question": "If you are not moving, what is the only source of rain hitting you?",
+    "question": "According to the lecture, if you are not moving, what is the only source of rain hitting you?",
     "difficulty": 2,
-    "topic": "Physics of Rain"
+    "topic": "Rain Physics",
+    "choices": [
+      "Rain from the sides",
+      "Rain from the top",
+      "Rain from below",
+      "Rain from all directions equally"
+    ],
+    "correct_index": 1
   },
   {
-    "question": "How does moving horizontally affect the amount of rain you get wet from the side?",
-    "difficulty": 5,
-    "topic": "Physics of Rain"
-  },
-  {
-    "question": "What strategy does the text suggest for staying driest if you are standing still?",
+    "question": "What happens to the amount of rain hitting the top of you per second as your horizontal speed increases?",
     "difficulty": 3,
-    "topic": "Physics of Rain"
+    "topic": "Rain Physics",
+    "choices": [
+      "It increases",
+      "It decreases",
+      "It remains constant",
+      "It depends on the wind speed"
+    ],
+    "correct_index": 2
   },
   {
-    "question": "What is the analogy used to explain that the total amount of rain encountered from the side over a given distance is independent of speed?",
-    "difficulty": 6,
-    "topic": "Physics of Rain"
-  },
-  {
-    "question": "How is total wetness calculated based on the lecture text?",
-    "difficulty": 7,
-    "topic": "Physics of Rain"
-  },
-  {
-    "question": "What geometric shape is mentioned in relation to calculating the volume of rain encountered?",
-    "difficulty": 5,
-    "topic": "Physics of Rain"
-  },
-  {
-    "question": "To minimize total wetness when traveling from point A to point B, what should one aim to minimize?",
+    "question": "The lecture uses the analogy of a snowplow to explain which concept related to rain?",
     "difficulty": 4,
-    "topic": "Physics of Rain"
+    "topic": "Rain Physics",
+    "choices": [
+      "The amount of rain hitting you from the top",
+      "The total volume of rain in a storm",
+      "The amount of rain you encounter from the side over a given distance",
+      "The rate at which rain falls"
+    ],
+    "correct_index": 2
   },
   {
-    "question": "What is the recommended action to stay driest when getting from one point to another in the rain?",
+    "question": "To minimize wetness from rain hitting you from the side over a given distance, what should you do?",
     "difficulty": 3,
-    "topic": "Physics of Rain"
+    "topic": "Rain Physics",
+    "choices": [
+      "Run as fast as possible",
+      "Walk slowly",
+      "Stand still",
+      "The speed doesn't matter for side rain"
+    ],
+    "correct_index": 3
+  },
+  {
+    "question": "What geometric shape is used to conceptualize the volume of rain encountered?",
+    "difficulty": 4,
+    "topic": "Rain Physics",
+    "choices": [
+      "A sphere",
+      "A cylinder",
+      "A parallelepiped",
+      "A cone"
+    ],
+    "correct_index": 2
+  },
+  {
+    "question": "According to the lecture, how does moving faster through the rain affect your overall wetness?",
+    "difficulty": 3,
+    "topic": "Rain Physics",
+    "choices": [
+      "You get drier because you spend less time in the rain",
+      "You get wetter because you encounter more rain from the side",
+      "Your wetness remains the same",
+      "It depends on whether you are walking or running"
+    ],
+    "correct_index": 1
+  },
+  {
+    "question": "What is the formula for total wetness presented in the lecture?",
+    "difficulty": 5,
+    "topic": "Rain Physics",
+    "choices": [
+      "(Wetness per second from top) / (Time in rain) + (Wetness per meter from side) / (Distance traveled)",
+      "(Wetness per second from top) * (Time in rain) + (Wetness per meter from side) * (Distance traveled)",
+      "(Wetness per second from top) + (Wetness per meter from side)",
+      "(Time in rain) / (Wetness per second from top) + (Distance traveled) / (Wetness per meter from side)"
+    ],
+    "correct_index": 1
+  },
+  {
+    "question": "To stay driest when traveling from point A to point B in the rain, what is the recommended strategy?",
+    "difficulty": 3,
+    "topic": "Rain Physics",
+    "choices": [
+      "Minimize the time spent in the rain",
+      "Minimize the distance traveled",
+      "Maximize the speed of travel",
+      "Stand still for as long as possible"
+    ],
+    "correct_index": 0
+  },
+  {
+    "question": "The lecture implies that the volume of a parallelepiped is independent of what factor?",
+    "difficulty": 4,
+    "topic": "Rain Physics",
+    "choices": [
+      "Its width",
+      "Its height",
+      "Its slant",
+      "Its base area"
+    ],
+    "correct_index": 2
   }
 ]
