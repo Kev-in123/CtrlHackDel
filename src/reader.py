@@ -12,7 +12,16 @@ class Reader():
 
         for index, data in enumerate(out_json):
             out_json[index]["type"] = None
+            start_split = f"{out_json[index]['start']}".split('.')
+            stamp_start = int(start_split[0])*60+ int(start_split[1])
 
+            duration_split = f"{out_json[index]['duration']}".split('.')
+            stamp_duration = int(duration_split[0])*60+ int(duration_split[1])
+            
+            out_json[index]["start"] = stamp_start
+            out_json[index]["duration"] = stamp_duration
+
+            
 
         with open("out.json", "w") as f:
             output = str(out_json)
