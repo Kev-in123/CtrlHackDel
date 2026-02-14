@@ -26,11 +26,8 @@ class Reader():
 
         for index, data in enumerate(out_json):
             out_json[index]["topic"] = None
-            start_split = f"{out_json[index]['start']}".split('.')
-            stamp_start = int(start_split[0])*60+ int(start_split[1])
-
-            duration_split = f"{out_json[index]['duration']}".split('.')
-            stamp_duration = int(duration_split[0])*60+ int(duration_split[1])
+            stamp_start = int(out_json[index]['start'])
+            stamp_duration = int(out_json[index]['duration'])
             
             out_json[index]["start"] = stamp_start
             out_json[index]["duration"] = stamp_duration
@@ -50,5 +47,6 @@ class Reader():
             json_space2 = json_space1.replace(r"\n", " ")
             none_null = json_space2.replace('"topic": None', '"topic": null')
             f.write(none_null)
+
 
 
