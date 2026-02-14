@@ -37,7 +37,7 @@ class Reader():
 
             
 
-        with open("out.json", "w") as f:
+        with open("src/out.json", "w") as f:
             output = str(out_json)
             json_quote1 = output.replace(" '", ' "')
             json_quote2 = json_quote1.replace("', ", '", ')
@@ -52,3 +52,7 @@ class Reader():
             f.write(none_null)
 
 
+if __name__ == "__main__":
+    video_url = "https://youtu.be/3MqYE2UuN24?si=EQ2dPId7E5bBimEH"
+    reader = Reader(video_url)
+    reader.clean_write()
