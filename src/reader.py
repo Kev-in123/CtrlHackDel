@@ -1,10 +1,24 @@
 from youtube_transcript_api import YouTubeTranscriptApi
+import re
 
 class Reader():
-    def __init__(self, video_id):
-        self.video_id = video_id
+    def __init__(self, video_url):
+        self.video_id = self.extract_video_id(video_url)
         self.ytt_api = YouTubeTranscriptApi()
         self.data = self.ytt_api.fetch(self.video_id)
+
+    def extract_video_id(self, url):
+        """Extract video ID from YouTube URL"""
+        patterns = [
+            r'(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)',
+            r'youtube\.com\/embed\/([^&\n?#]+)',
+        ]
+        
+        for pattern in patterns:
+            match = re.search(pattern, url)
+            if match:
+                return match.group(1)
+        return None
 
 
     def clean_write(self):
@@ -23,7 +37,7 @@ class Reader():
 
             
 
-        with open("out.json", "w") as f:
+        with open("src/out.json", "w") as f:
             output = str(out_json)
             json_quote1 = output.replace(" '", ' "')
             json_quote2 = json_quote1.replace("', ", '", ')
@@ -36,3 +50,6 @@ class Reader():
             json_space2 = json_space1.replace(r"\n", " ")
             none_null = json_space2.replace('"type": None', '"type": null')
             f.write(none_null)
+
+
+
