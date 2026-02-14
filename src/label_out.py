@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import re
 from typing import List, Dict
 
 OUT_JSON = os.path.join(os.path.dirname(__file__), "out.json")
@@ -43,23 +44,46 @@ def classify_item(item: Dict, summarize_with_genai=False) -> Dict:
                 api_key = os.getenv("GEMINI_API_KEY")
                 if api_key:
                     client = genai.Client(api_key=api_key)
+                    # Ask Gemini to return an exact two-line response for reliable parsing
                     prompt = (
-                        "Summarize the following sentence into one concise sentence, preserving meaning:\n\n"
-                        + text
+                        "Classify the following segment into exactly one of these labels: Theory, Example, Solution, Recap. "
+                        "Also provide a one-sentence concise summary suitable for a learner.\n\n"
+                        "Respond in the exact format (no extra text):\nLABEL: <one of Theory|Example|Solution|Recap>\nSUMMARY: <one concise sentence>\n\nSegment:\n" + text
                     )
                     resp = client.responses.create("generate", input=prompt)
                     summary = None
+                    label = None
+                    # extract plain text output if available
+                    resp_text = None
                     if hasattr(resp, "output") and resp.output:
+                        parts = []
                         for out in resp.output:
                             content = getattr(out, "content", None)
-                            if content and isinstance(content, list) and len(content) > 0:
-                                maybe = getattr(content[0], "text", None) or getattr(content[0], "content", None)
-                                if maybe:
-                                    summary = maybe
-                                    break
-                    if not summary and hasattr(resp, "candidates") and resp.candidates:
-                        summary = getattr(resp.candidates[0], "content", None) or resp.candidates[0]
-                    item["text"] = (summary.strip() if summary else simple_summary(text))
+                            if content and isinstance(content, list):
+                                for c in content:
+                                    maybe = getattr(c, "text", None) or getattr(c, "content", None)
+                                    if maybe:
+                                        parts.append(str(maybe))
+                        if parts:
+                            resp_text = "\n".join(parts)
+                    if not resp_text and hasattr(resp, "candidates") and resp.candidates:
+                        resp_text = str(getattr(resp.candidates[0], "content", resp.candidates[0]))
+
+                    if resp_text:
+                        m_label = re.search(r"LABEL:\s*(Theory|Example|Solution|Recap)", resp_text, re.IGNORECASE)
+                        m_summary = re.search(r"SUMMARY:\s*(.+)", resp_text, re.IGNORECASE | re.DOTALL)
+                        if m_label:
+                            label = m_label.group(1).capitalize()
+                        if m_summary:
+                            summary = m_summary.group(1).strip()
+
+                    if summary:
+                        item["text"] = summary
+                    else:
+                        item["text"] = simple_summary(text)
+                    if label and label in ("Theory", "Example", "Solution", "Recap"):
+                        item["type"] = label
+                        return item
                 else:
                     item["text"] = simple_summary(text)
             except Exception:
