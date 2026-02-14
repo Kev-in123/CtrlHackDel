@@ -49,6 +49,28 @@
                 <button onclick="processText()" style="margin-top: 12px; width: 100%;">Generate Questions</button>
             </div>
 
+            <!-- Integration / Send URL to other project files -->
+            <div class="section" id="integrationSection" style="margin-top: 12px;">
+                <div class="section-title">Send URL to project <span style="color:#4CAF50; font-weight:600;">(integration)</span></div>
+                <div class="input-section" style="border-left:4px solid #4CAF50; background:rgba(76,175,80,0.03); padding:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <!--
+                        Targets below are UI placeholders. Backend must expose corresponding
+                        endpoints or static file routes for the actions to succeed.
+                        See JS comments for example Flask stubs.
+                    -->
+                    <input type="text" id="integrationUrl" placeholder="Paste URL to send (YouTube or web resource)..." style="flex:1; min-width:220px;" />
+                    <select id="integrationTarget" aria-label="Select target" style="min-width:260px;">
+                        <option value="process-youtube">Process (POST /api/process-youtube)</option>
+                        <option value="process-text">Process Text (POST /api/process-text)</option>
+                        <option value="reader">Reader (POST /api/reader) — backend stub</option>
+                        <option value="open-questions">Open `questions.json` (GET /files/questions.json) — backend stub</option>
+                        <option value="open-out">Open `misc/out.txt` (GET /files/out.txt) — backend stub</option>
+                    </select>
+                    <button onclick="sendUrlToSelectedTarget()">Send URL</button>
+                </div>
+                <div class="note" style="margin-top:8px; color:#666; font-size:13px;">Tip: the UI will POST/GET to the paths shown — implement matching Flask routes to handle the requests.</div>
+            </div>
+
             <div class="video-section" id="videoSection">
                 <div class="section">
                     <div class="section-title">Video</div>
@@ -80,6 +102,73 @@
         // API Configuration
         const API_BASE_URL = 'http://localhost:5000';
         let currentMode = 'youtube';
+
+        // Integration targets: front-end mapping of UI keys -> backend paths.
+        // NOTE: these are front-end helpers only. Implement corresponding Flask
+        // routes (examples below) so the fetch/open calls succeed.
+        // Example Flask stubs (add to `main.py` or a blueprint):
+        //   @app.route('/api/reader', methods=['POST'])     # accepts {"url": "..."}
+        //   @app.route('/files/questions.json')              # return questions.json file
+        //   @app.route('/files/out.txt')                    # return misc/out.txt
+        const INTEGRATION_TARGETS = {
+            'process-youtube': { method: 'POST', path: '/api/process-youtube', desc: 'Process YouTube (existing JS handler)' },
+            'process-text': { method: 'POST', path: '/api/process-text', desc: 'Process plain text' },
+            'reader': { method: 'POST', path: '/api/reader', desc: 'Reader: fetch transcript and save (backend stub)' },
+            'open-questions': { method: 'GET', path: '/files/questions.json', desc: 'Open questions.json (backend must serve file)' },
+            'open-out': { method: 'GET', path: '/files/out.txt', desc: 'Open misc/out.txt (backend must serve file)' }
+        };
+
+        // UI -> backend helper: read selected target and send the URL.
+        async function sendUrlToSelectedTarget() {
+            const url = document.getElementById('integrationUrl').value.trim();
+            const target = document.getElementById('integrationTarget').value;
+
+            if (!url) {
+                showMessage('Please enter a URL to send', 'error');
+                return;
+            }
+            clearMessages();
+            showMessage(`Sending URL to ${target}...`, 'success');
+
+            try {
+                await sendUrlToTarget(target, url);
+            } catch (err) {
+                showMessage(`Integration error: ${err.message}`, 'error');
+            }
+        }
+
+        async function sendUrlToTarget(targetKey, url) {
+            const target = INTEGRATION_TARGETS[targetKey];
+            if (!target) throw new Error('Unknown integration target');
+
+            if (target.method === 'GET') {
+                // For GET targets we open a new tab to the backend file URL.
+                const fileUrl = `${API_BASE_URL}${target.path}`;
+                window.open(fileUrl, '_blank');
+                showMessage(`Opened ${target.path} in a new tab (server must expose this file).`, 'success');
+                return;
+            }
+
+            // POST calls
+            const resp = await fetch(`${API_BASE_URL}${target.path}`, {
+                method: target.method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url })
+            });
+
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) {
+                throw new Error(data.error || `Request failed: ${resp.status}`);
+            }
+            showMessage(data.message || 'Success', 'success');
+        }
+
+        // Developer note: example minimal Flask handler for `/api/reader`:
+        // @app.route('/api/reader', methods=['POST'])
+        // def api_reader():
+        //     url = request.json.get('url')
+        //     r = Reader(url); r.clean_write()
+        //     return jsonify(success=True, message='transcript saved'), 200
 
         function switchInputMode(mode) {
             currentMode = mode;
