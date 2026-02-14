@@ -17,7 +17,16 @@
         <div class="success-message" id="successMessage"></div>
 
         <div class="content-wrapper">
+            <!-- Tab Selection -->
             <div class="section">
+                <div class="tab-container">
+                    <button class="tab-btn active" onclick="switchInputMode('youtube')">🎥 YouTube</button>
+                    <button class="tab-btn" onclick="switchInputMode('text')">📝 Text</button>
+                </div>
+            </div>
+
+            <!-- YouTube Input Section -->
+            <div class="section" id="youtubeInputSection">
                 <div class="input-section">
                     <input 
                         type="text" 
@@ -26,6 +35,18 @@
                     >
                     <button onclick="loadVideo()">Load</button>
                 </div>
+            </div>
+
+            <!-- Text Input Section -->
+            <div class="section" id="textInputSection" style="display: none;">
+                <div class="input-section">
+                    <textarea 
+                        id="textInput" 
+                        placeholder="Paste your lecture notes, article, or educational content here..."
+                        rows="8"
+                    ></textarea>
+                </div>
+                <button onclick="processText()" style="margin-top: 12px; width: 100%;">Generate Questions</button>
             </div>
 
             <div class="video-section" id="videoSection">
@@ -56,6 +77,98 @@
     </div>
 
     <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:5000';
+        let currentMode = 'youtube';
+
+        function switchInputMode(mode) {
+            currentMode = mode;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show/hide input sections
+            if (mode === 'youtube') {
+                document.getElementById('youtubeInputSection').style.display = 'block';
+                document.getElementById('textInputSection').style.display = 'none';
+            } else {
+                document.getElementById('youtubeInputSection').style.display = 'none';
+                document.getElementById('textInputSection').style.display = 'block';
+            }
+            
+            // Reset display
+            clearMessages();
+            document.getElementById('videoSection').classList.remove('active');
+            document.getElementById('topicsSection').classList.remove('active');
+            document.getElementById('emptyState').style.display = 'block';
+        }
+
+        async function processText() {
+            const text = document.getElementById('textInput').value.trim();
+            
+            if (!text) {
+                showMessage('Please enter some text to process');
+                return;
+            }
+
+            clearMessages();
+            showMessage('Processing your text...', 'success');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/process-text`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    showMessage(data.message, 'success');
+                    
+                    // Display questions as topics
+                    if (data.questions && data.questions.length > 0) {
+                        displayQuestionsAsTopics(data.questions);
+                    }
+                    
+                    document.getElementById('emptyState').style.display = 'none';
+                } else {
+                    showMessage(data.error || 'Failed to process text', 'error');
+                }
+            } catch (error) {
+                showMessage(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        function displayQuestionsAsTopics(questions) {
+            const container = document.getElementById('topicsContainer');
+            container.innerHTML = '';
+
+            const difficultyColors = {
+                'low': '#4CAF50',
+                'medium': '#FF9800',
+                'high': '#F44336'
+            };
+
+            questions.forEach((q, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'topic-btn';
+                btn.textContent = `Q${index + 1}: ${q.question}`;
+                btn.style.backgroundColor = difficultyColors[q.difficulty] || '#FF7043';
+                btn.onclick = () => {
+                    alert(`Question: ${q.question}\nDifficulty: ${q.difficulty}`);
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById('topicsSection').classList.add('active');
+        }
+
         function extractVideoId(url) {
             const patterns = [
                 /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
@@ -91,7 +204,7 @@
             document.getElementById('successMessage').classList.remove('active');
         }
 
-        function loadVideo() {
+        async function loadVideo() {
             const url = document.getElementById('youtubeUrl').value.trim();
             
             if (!url) {
@@ -107,13 +220,40 @@
             }
 
             clearMessages();
+            showMessage('Processing YouTube video...', 'success');
+            
+            // Load video in iframe
             const iframe = document.getElementById('youtubePlayer');
             iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
             
             document.getElementById('videoSection').classList.add('active');
             document.getElementById('emptyState').style.display = 'none';
-            showMessage('Video loaded!', 'success');
-            window.fetchAndDisplayTopics();
+
+            // Send to backend for processing
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/process-youtube`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    showMessage(data.message, 'success');
+                    
+                    // Display questions as topics
+                    if (data.questions && data.questions.length > 0) {
+                        displayQuestionsAsTopics(data.questions);
+                    }
+                } else {
+                    showMessage(data.error || 'Failed to process video', 'error');
+                }
+            } catch (error) {
+                showMessage(`Backend error: ${error.message}. Make sure backend is running on port 5000.`, 'error');
+            }
         }
 
         function jumpToTimestamp(seconds) {
