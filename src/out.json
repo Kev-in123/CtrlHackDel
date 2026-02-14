@@ -1,0 +1,205 @@
+[
+  {
+    "text": "On those cold, rainy days when you forget your rain jacket or umbrella and you want",
+    "start": 0,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "to stay as dry as possible… should you walk and spend more time in the rain? Or should",
+    "start": 3,
+    "duration": 4,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "you run, which means you'll be smashing into more raindrops from the side?",
+    "start": 7,
+    "duration": 3,
+    "topic": null,
+    "type": "question"
+  },
+  {
+    "text": "Assuming you haven't been fully soaked yet and you aren't jumping into puddles, the answer",
+    "start": 11,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "is simple. As you move out of the way of one falling raindrop, you move into the way of",
+    "start": 14,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "another. So the amount of rain hitting the top of you is constant, regardless of how",
+    "start": 18,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "fast you're going. Alternatively, you can picture that the raindrops themselves are",
+    "start": 22,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "stationary and you (and the earth beneath you) are moving upwards through the rain!",
+    "start": 25,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "And since the volume of a parallelepiped (that's a 3D parallelogram) doesn't depend at all",
+    "start": 28,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "on its slant, then no matter how fast you're moving horizontally the same amount of rain",
+    "start": 32,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "will land on top of you each second.",
+    "start": 36,
+    "duration": 1,
+    "topic": null,
+    "type": "short_statement"
+  },
+  {
+    "text": "Now, if you're not moving, the rain from the top is all you'll get. But if you ARE moving,",
+    "start": 38,
+    "duration": 4,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "you'll also run into raindrops from the side and you'll get wetter. So in any given second,",
+    "start": 42,
+    "duration": 4,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "you stay driest by standing still, and the faster you move the wetter you become.",
+    "start": 46,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "But if you're trying to get from point A to point B, then standing still won't do you",
+    "start": 50,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "much good. And en route from point A to point B, the total amount of rain you run into from",
+    "start": 54,
+    "duration": 4,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "the side has nothing to do with how fast you're going - just like how a snowplow will plow",
+    "start": 58,
+    "duration": 4,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "the same amount of snow from a stretch of road regardless of the exact speed it drives.",
+    "start": 62,
+    "duration": 4,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "In the case of running through the rain, you can figure that out using parallelepipeds",
+    "start": 67,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "again.",
+    "start": 70,
+    "duration": 0,
+    "topic": null,
+    "type": "short_statement"
+  },
+  {
+    "text": "So over a given period of time, the same amount of rain will hit you from the top, regardless",
+    "start": 71,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "of how fast you're going. And over a given distance, you'll hit the same amount of rain",
+    "start": 74,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "from the side - again, regardless of how fast you're going.",
+    "start": 78,
+    "duration": 2,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "So your total wetness is equal to the wetness per second for rain from the top times the",
+    "start": 80,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "amount of time you spend in the rain, plus the wetness per meter for rain from the side",
+    "start": 84,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "times the number of meters you travel.",
+    "start": 88,
+    "duration": 1,
+    "topic": null,
+    "type": "short_statement"
+  },
+  {
+    "text": "So to stay driest getting from one point to another, you should try to minimize the amount",
+    "start": 90,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "of water falling onto you from above. And quite simply, that means getting out of the",
+    "start": 93,
+    "duration": 3,
+    "topic": null,
+    "type": "statement"
+  },
+  {
+    "text": "rain as fast as possible.",
+    "start": 97,
+    "duration": 0,
+    "topic": null,
+    "type": "short_statement"
+  }
+]
