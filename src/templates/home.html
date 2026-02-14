@@ -20,8 +20,8 @@
             <!-- Tab Selection -->
             <div class="section">
                 <div class="tab-container">
-                    <button class="tab-btn active" onclick="switchInputMode('youtube')">🎥 YouTube</button>
-                    <button class="tab-btn" onclick="switchInputMode('text')">📝 Text</button>
+                    <button class="tab-btn active" onclick="switchInputMode('youtube', this)">🎥 YouTube</button>
+                    <button class="tab-btn" onclick="switchInputMode('text', this)">📝 Text</button>
                 </div>
             </div>
 
@@ -158,15 +158,17 @@
         //     r = Reader(url); r.clean_write()
         //     return jsonify(success=True, message='transcript saved'), 200
 
-        function switchInputMode(mode) {
+        function switchInputMode(mode, el) {
             currentMode = mode;
-            
+
             // Update tab buttons
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('active');
             });
-            event.target.classList.add('active');
-            
+            if (el && el.classList) {
+                el.classList.add('active');
+            }
+
             // Show/hide input sections
             if (mode === 'youtube') {
                 document.getElementById('youtubeInputSection').style.display = 'block';
@@ -175,7 +177,7 @@
                 document.getElementById('youtubeInputSection').style.display = 'none';
                 document.getElementById('textInputSection').style.display = 'block';
             }
-            
+
             // Reset display
             clearMessages();
             document.getElementById('videoSection').classList.remove('active');

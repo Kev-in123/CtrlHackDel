@@ -1,122 +1,122 @@
 [
   {
-    "question": "When caught in the rain without protection, what is the primary factor determining the amount of rain hitting the top of your body?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
-    "choices": [
-      "The speed at which you are walking",
-      "The speed at which you are running",
-      "The duration you spend in the rain",
-      "The amount of time you spend stationary"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "According to the lecture, if you are not moving, what is the only source of rain hitting you?",
+    "question": "What is the primary service discussed in the lecture for generating AI voices?",
     "difficulty": 2,
-    "topic": "Rain Physics",
+    "topic": "AI Voice Generation",
     "choices": [
-      "Rain from the sides",
-      "Rain from the top",
-      "Rain from below",
-      "Rain from all directions equally"
-    ],
-    "correct_index": 1
-  },
-  {
-    "question": "What happens to the amount of rain hitting the top of you per second as your horizontal speed increases?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
-    "choices": [
-      "It increases",
-      "It decreases",
-      "It remains constant",
-      "It depends on the wind speed"
+      "Google Cloud Text-to-Speech",
+      "Amazon Polly API",
+      "11 Labs Voice API",
+      "Microsoft Azure Speech Service"
     ],
     "correct_index": 2
   },
   {
-    "question": "The lecture uses the analogy of a snowplow to explain which concept related to rain?",
-    "difficulty": 4,
-    "topic": "Rain Physics",
+    "question": "What programming language is used to interact with the 11 Labs API in the lecture?",
+    "difficulty": 1,
+    "topic": "API Integration",
     "choices": [
-      "The amount of rain hitting you from the top",
-      "The total volume of rain in a storm",
-      "The amount of rain you encounter from the side over a given distance",
-      "The rate at which rain falls"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "To minimize wetness from rain hitting you from the side over a given distance, what should you do?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
-    "choices": [
-      "Run as fast as possible",
-      "Walk slowly",
-      "Stand still",
-      "The speed doesn't matter for side rain"
-    ],
-    "correct_index": 3
-  },
-  {
-    "question": "What geometric shape is used to conceptualize the volume of rain encountered?",
-    "difficulty": 4,
-    "topic": "Rain Physics",
-    "choices": [
-      "A sphere",
-      "A cylinder",
-      "A parallelepiped",
-      "A cone"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "According to the lecture, how does moving faster through the rain affect your overall wetness?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
-    "choices": [
-      "You get drier because you spend less time in the rain",
-      "You get wetter because you encounter more rain from the side",
-      "Your wetness remains the same",
-      "It depends on whether you are walking or running"
+      "JavaScript",
+      "Python",
+      "Java",
+      "Ruby"
     ],
     "correct_index": 1
   },
   {
-    "question": "What is the formula for total wetness presented in the lecture?",
-    "difficulty": 5,
-    "topic": "Rain Physics",
+    "question": "Where do you obtain the API key for 11 Labs?",
+    "difficulty": 2,
+    "topic": "API Key Management",
     "choices": [
-      "(Wetness per second from top) / (Time in rain) + (Wetness per meter from side) / (Distance traveled)",
-      "(Wetness per second from top) * (Time in rain) + (Wetness per meter from side) * (Distance traveled)",
-      "(Wetness per second from top) + (Wetness per meter from side)",
-      "(Time in rain) / (Wetness per second from top) + (Distance traveled) / (Wetness per meter from side)"
-    ],
-    "correct_index": 1
-  },
-  {
-    "question": "To stay driest when traveling from point A to point B in the rain, what is the recommended strategy?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
-    "choices": [
-      "Minimize the time spent in the rain",
-      "Minimize the distance traveled",
-      "Maximize the speed of travel",
-      "Stand still for as long as possible"
+      "From the 11 Labs website profile settings",
+      "By contacting 11 Labs customer support",
+      "Through a developer portal on GitHub",
+      "It is automatically generated upon account creation"
     ],
     "correct_index": 0
   },
   {
-    "question": "The lecture implies that the volume of a parallelepiped is independent of what factor?",
-    "difficulty": 4,
-    "topic": "Rain Physics",
+    "question": "How is the 11 Labs API key typically stored in a Python codebase for security?",
+    "difficulty": 3,
+    "topic": "Environment Variables",
     "choices": [
-      "Its width",
-      "Its height",
-      "Its slant",
-      "Its base area"
+      "Directly in the script",
+      "In a public configuration file",
+      "Within an .env file",
+      "Hardcoded in a separate module"
     ],
     "correct_index": 2
+  },
+  {
+    "question": "What existing component of the AI Voice Assistant is being updated to use the 11 Labs API?",
+    "difficulty": 3,
+    "topic": "Codebase Refactoring",
+    "choices": [
+      "The text-to-speech service",
+      "The large language model integration",
+      "The audio generation service",
+      "The user input processing module"
+    ],
+    "correct_index": 2
+  },
+  {
+    "question": "Which Python libraries are mentioned as necessary for using the 11 Labs API?",
+    "difficulty": 4,
+    "topic": "Python Libraries",
+    "choices": [
+      "requests, json, and time",
+      "os, requests, and uuid",
+      "numpy, pandas, and scipy",
+      "flask, django, and sqlalchemy"
+    ],
+    "correct_index": 1
+  },
+  {
+    "question": "What is the purpose of the `os` library in this context?",
+    "difficulty": 3,
+    "topic": "Python Libraries",
+    "choices": [
+      "To make HTTP requests",
+      "To handle file operations",
+      "To read environment variables",
+      "To generate unique identifiers"
+    ],
+    "correct_index": 2
+  },
+  {
+    "question": "What utility function is created to help manage audio files?",
+    "difficulty": 4,
+    "topic": "File Management",
+    "choices": [
+      "A function to compress audio files",
+      "A function to create unique temporary file paths",
+      "A function to convert audio formats",
+      "A function to upload audio to cloud storage"
+    ],
+    "correct_index": 1
+  },
+  {
+    "question": "How are unique file paths generated in the lecture's utility function?",
+    "difficulty": 5,
+    "topic": "File Management",
+    "choices": [
+      "Using the current date and time",
+      "Appending a timestamp to a base name",
+      "Using a UUID (Universally Unique Identifier)",
+      "Sequentially numbering files"
+    ],
+    "correct_index": 2
+  },
+  {
+    "question": "What specific voice ID is mentioned as an example the speaker wants to use?",
+    "difficulty": 3,
+    "topic": "Voice Selection",
+    "choices": [
+      "Adam123",
+      "TestVoice001",
+      "MarcoSpeaking",
+      "ElevenLabsDefault"
+    ],
+    "correct_index": 0
   }
 ]

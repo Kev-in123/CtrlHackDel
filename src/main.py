@@ -44,7 +44,7 @@ def api_process_youtube():
         out_dir = os.path.join(os.path.dirname(__file__), 'misc')
         os.makedirs(out_dir, exist_ok=True)
         out_path = os.path.join(out_dir, 'out.txt')
-        r.clean_write(out_path)
+        r.clean_write()
 
         # attempt to run question generation if generator is available
         q_path = os.path.join(os.path.dirname(__file__), 'questions.json')
