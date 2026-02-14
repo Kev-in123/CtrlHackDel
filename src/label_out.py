@@ -17,52 +17,95 @@ def classify_item(item: Dict, summarize_with_genai=False) -> Dict:
     text = item.get("text", "")
     duration = float(item.get("duration", 0))
     words = len(text.split())
+    # helper: heuristic mapping to allowed labels
+    def heuristic_label(t: str) -> str:
+        lt = t.strip().lower()
+        if "for example" in lt or "e.g." in lt or "example" in lt:
+            return "Example"
+        if lt.startswith("in summary") or lt.startswith("summary") or "recap" in lt or "restate" in lt or "reiterat" in lt:
+            return "Recap"
+        if any(kw in lt for kw in ("you should", "should", "recommend", "to stay", "therefore", "so that", "thus", "therefore", "to remain")):
+            return "Solution"
+        return "Theory"
 
-    # Basic classification rules
-    if text.strip().endswith("?"):
-        item["type"] = "question"
-    elif words <= 8 and duration <= 300:
-        item["type"] = "short_statement"
-    else:
-        # Candidate for summarization/cutting if long
-        if duration > 800 or words > 30:
-            item["type"] = "cut"
-            # try to summarize using genai if available and requested
-            if summarize_with_genai:
-                try:
-                    from google import genai
+    # If segment is very short and imperative/recommendatory, prefer Solution
+    if words <= 8 and duration <= 300:
+        item["type"] = "Solution" if any(w in text.lower() for w in ("should", "try to", "recommend", "minimiz")) else "Theory"
+        return item
 
-                    api_key = os.getenv("GEMINI_API_KEY")
-                    if api_key:
-                        client = genai.Client(api_key=api_key)
-                        prompt = (
-                            "Summarize the following sentence into one concise sentence, preserving meaning:\n\n"
-                            + text
-                        )
-                        resp = client.responses.create("generate", input=prompt)
-                        # fall back to first text field if available
-                        summary = None
-                        if hasattr(resp, "output") and resp.output:
-                            # attempt common fields
-                            for item_out in resp.output:
-                                if getattr(item_out, "content", None):
-                                    summary = item_out.content[0].text
+    # If long, try to shorten text first (preserve existing summarize behavior)
+    if duration > 800 or words > 30:
+        # shorten using local summary or Gemini if requested
+        if summarize_with_genai:
+            try:
+                from google import genai
+
+                api_key = os.getenv("GEMINI_API_KEY")
+                if api_key:
+                    client = genai.Client(api_key=api_key)
+                    prompt = (
+                        "Summarize the following sentence into one concise sentence, preserving meaning:\n\n"
+                        + text
+                    )
+                    resp = client.responses.create("generate", input=prompt)
+                    summary = None
+                    if hasattr(resp, "output") and resp.output:
+                        for out in resp.output:
+                            content = getattr(out, "content", None)
+                            if content and isinstance(content, list) and len(content) > 0:
+                                maybe = getattr(content[0], "text", None) or getattr(content[0], "content", None)
+                                if maybe:
+                                    summary = maybe
                                     break
-                        if not summary and hasattr(resp, "candidates") and resp.candidates:
-                            summary = resp.candidates[0].content
-                        if summary:
-                            item["text"] = summary.strip()
-                        else:
-                            item["text"] = simple_summary(text)
-                    else:
-                        item["text"] = simple_summary(text)
-                except Exception:
+                    if not summary and hasattr(resp, "candidates") and resp.candidates:
+                        summary = getattr(resp.candidates[0], "content", None) or resp.candidates[0]
+                    item["text"] = (summary.strip() if summary else simple_summary(text))
+                else:
                     item["text"] = simple_summary(text)
-            else:
+            except Exception:
                 item["text"] = simple_summary(text)
         else:
-            item["type"] = "statement"
+            item["text"] = simple_summary(text)
 
+        # classify after shortening
+        item["type"] = heuristic_label(item["text"])
+        return item
+
+    # Use Gemini to classify into one of the four labels if requested and available
+    if summarize_with_genai:
+        try:
+            from google import genai
+
+            api_key = os.getenv("GEMINI_API_KEY")
+            if api_key:
+                client = genai.Client(api_key=api_key)
+                prompt = (
+                    "Classify the following segment into exactly one of these labels: Theory, Example, Solution, Recap. "
+                    "Respond with only the single label (no explanation).\n\nSegment:\n" + text
+                )
+                resp = client.responses.create("generate", input=prompt)
+                label = None
+                if hasattr(resp, "output") and resp.output:
+                    for out in resp.output:
+                        content = getattr(out, "content", None)
+                        if content and isinstance(content, list) and len(content) > 0:
+                            maybe = getattr(content[0], "text", None) or getattr(content[0], "content", None)
+                            if maybe:
+                                label = maybe.strip()
+                                break
+                if not label and hasattr(resp, "candidates") and resp.candidates:
+                    label = getattr(resp.candidates[0], "content", None) or resp.candidates[0]
+                if label:
+                    lab = str(label).strip().split()[0].capitalize()
+                    if lab in ("Theory", "Example", "Solution", "Recap"):
+                        item["type"] = lab
+                        return item
+        except Exception:
+            # fall through to heuristic
+            pass
+
+    # Fallback heuristic classification
+    item["type"] = heuristic_label(text)
     return item
 
 
