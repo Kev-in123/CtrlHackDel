@@ -1,2 +1,411 @@
-<!doctype html>
-<title>Hello from Flask</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture Summarizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F9F5EB;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            color: #3C3B39;
+            margin-bottom: 12px;
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #707070;
+            font-size: 16px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(60, 59, 57, 0.08);
+        }
+
+        .input-section {
+            display: flex;
+            gap: 12px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #D48948;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: white;
+            color: #3C3B39;
+        }
+
+        input[type="text"]::placeholder {
+            color: #707070;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #FF7043;
+            box-shadow: 0 0 0 3px rgba(255, 112, 67, 0.1);
+        }
+
+        button {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #FF7043 0%, #E85C2C 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 112, 67, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .video-section {
+            display: none;
+        }
+
+        .video-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #3C3B39;
+            margin-bottom: 20px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .topics-section {
+            display: none;
+        }
+
+        .topics-section.active {
+            display: block;
+        }
+
+        .topics-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.2s;
+            background: #FF7043;
+            box-shadow: 0 2px 8px rgba(255, 112, 67, 0.2);
+        }
+
+        .topic-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 112, 67, 0.3);
+        }
+
+        .topic-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            padding: 16px 18px;
+            background: #FFE8E8;
+            color: #C2185B;
+            border-left: 4px solid #FF7043;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .success-message {
+            padding: 16px 18px;
+            background: #E8F5E9;
+            color: #2E7D32;
+            border-left: 4px solid #4CAF50;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #707070;
+            padding: 60px 40px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .input-section {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lecture Summarizer</h1>
+            <p class="subtitle">Paste a YouTube URL to get started</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <div class="content-wrapper">
+            <div class="section">
+                <div class="input-section">
+                    <input type="text" id="youtubeUrl" placeholder="Paste YouTube URL here...">
+                    <button onclick="loadVideo()">Load</button>
+                </div>
+            </div>
+
+            <div class="video-section" id="videoSection">
+                <div class="section">
+                    <div class="section-title">Video</div>
+                    <div class="video-container">
+                        <div id="player"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="topics-section" id="topicsSection">
+                <div class="section">
+                    <div class="section-title">Key Topics</div>
+                    <div class="topics-container" id="topicsContainer"></div>
+                </div>
+            </div>
+
+            <div class="empty-state" id="emptyState">
+                <p>Enter a YouTube URL above to begin</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        const transcriptData = [[
+            {"start": 0.0, "duration": 4.5, "text": "Today we will learn how to add two-digit numbers using carry-over.", "type": "THEORY"},
+            {"start": 4.5, "duration": 3.2, "text": "For example, let's add 47 + 38 step by step.", "type": "EXAMPLE"},
+            {"start": 7.7, "duration": 2.5, "text": "First, add the digits in the ones place: 7 + 8 equals 15.", "type": "SOLUTION"},
+            {"start": 10.2, "duration": 1.8, "text": "We write down 5 and carry over 1 to the tens place.", "type": "SOLUTION"},
+            {"start": 12.0, "duration": 3.0, "text": "Next, add the digits in the tens place: 4 + 3 equals 7, plus the carried over 1 makes 8.", "type": "SOLUTION"},
+            {"start": 15.0, "duration": 2.2, "text": "So, 47 + 38 equals 85.", "type": "RECAP"},
+            {"start": 17.2, "duration": 4.0, "text": "Remember, always start from the ones place and carry over if the sum is greater than 9.", "type": "THEORY"},
+            {"start": 21.2, "duration": 2.0, "text": "Let's try another example: 56 + 27.", "type": "EXAMPLE"},
+            {"start": 22.8, "duration": 3.5, "text": "Add the ones place: 6 + 7 = 13, write 3 and carry over 1.", "type": "SOLUTION"},
+            {"start": 26.3, "duration": 2.7, "text": "Add the tens place: 5 + 2 + 1 = 8. So, 56 + 27 = 83.", "type": "RECAP"}
+        ]];
+
+        let player;
+        let lastTriggeredRecap = -1;
+
+        // Required by YT API
+        function onYouTubeIframeAPIReady() {}
+
+        function loadVideo() {
+            const url = document.getElementById('youtubeUrl').value.trim();
+            const videoId = extractVideoId(url);
+            
+            if (!videoId) {
+                showMessage('Invalid YouTube URL');
+                return;
+            }
+
+            clearMessages();
+            document.getElementById('videoSection').classList.add('active');
+            document.getElementById('emptyState').style.display = 'none';
+
+            // Initialize or update the player
+            if (player) {
+                player.loadVideoById(videoId);
+            } else {
+                player = new YT.Player('player', {
+                    height: '100%',
+                    width: '100%',
+                    videoId: videoId,
+                    events: {
+                        'onStateChange': onPlayerStateChange
+                    }
+                });
+            }
+            
+            // Generate topic buttons automatically based on the JSON
+            displayTopicsFromData(transcriptData[0]);
+            showMessage('Video loaded!', 'success');
+            
+            // Start the monitor loop
+            setInterval(checkRecapEnd, 500);
+        }
+
+        function checkRecapEnd() {
+            if (!player || player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+            
+            const currentTime = player.getCurrentTime();
+            const recaps = transcriptData[0].filter(item => item.type === "RECAP");
+
+            recaps.forEach((recap, index) => {
+                const endTime = recap.start + recap.duration;
+                // If we just passed the end of a recap and haven't triggered this specific one yet
+                if (currentTime >= endTime && currentTime < endTime + 1 && lastTriggeredRecap !== index) {
+                    lastTriggeredRecap = index;
+                    player.pauseVideo();
+                    if (confirm("continue?")) {
+                        player.playVideo();
+                    }
+                }
+            });
+        }
+
+        function extractVideoId(url) {
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
+                /youtube\.com\/embed\/([^&\n?#]+)/
+            ];
+            for (let pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        function displayTopicsFromData(data) {
+            const container = document.getElementById('topicsContainer');
+            container.innerHTML = '';
+            
+            data.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'topic-btn';
+                btn.textContent = `${item.type}: ${item.text.substring(0,20)}... (${formatTime(item.start)})`;
+                btn.onclick = () => player.seekTo(item.start, true);
+                container.appendChild(btn);
+            });
+            document.getElementById('topicsSection').classList.add('active');
+        }
+
+        function onPlayerStateChange(event) {
+            // Reset trigger logic if user seeks back manually
+            if (event.data === YT.PlayerState.PLAYING) {
+                const currentTime = player.getCurrentTime();
+                // If user jumped back, allow recaps to trigger again
+                transcriptData[0].forEach((recap, index) => {
+                    if (currentTime < recap.start) {
+                        if (lastTriggeredRecap === index) lastTriggeredRecap = -1;
+                    }
+                });
+            }
+        }
+
+        function showMessage(message, type = 'error') {
+            const errorEl = document.getElementById('errorMessage');
+            const successEl = document.getElementById('successMessage');
+            if (type === 'error') {
+                errorEl.textContent = message;
+                errorEl.classList.add('active');
+                successEl.classList.remove('active');
+            } else {
+                successEl.textContent = message;
+                successEl.classList.add('active');
+                errorEl.classList.remove('active');
+            }
+        }
+
+        function clearMessages() {
+            document.getElementById('errorMessage').classList.remove('active');
+            document.getElementById('successMessage').classList.remove('active');
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes}:${String(secs).padStart(2, '0')}`;
+        }
+    </script>
+</body>
+</html>             
