@@ -1,2 +1,390 @@
-<!doctype html>
-<title>Hello from Flask</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture Summarizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #F9F5EB;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            color: #3C3B39;
+            margin-bottom: 12px;
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #707070;
+            font-size: 16px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(60, 59, 57, 0.08);
+        }
+
+        .input-section {
+            display: flex;
+            gap: 12px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #D48948;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: white;
+            color: #3C3B39;
+        }
+
+        input[type="text"]::placeholder {
+            color: #707070;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #FF7043;
+            box-shadow: 0 0 0 3px rgba(255, 112, 67, 0.1);
+        }
+
+        button {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #FF7043 0%, #E85C2C 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 112, 67, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .video-section {
+            display: none;
+        }
+
+        .video-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #3C3B39;
+            margin-bottom: 20px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .topics-section {
+            display: none;
+        }
+
+        .topics-section.active {
+            display: block;
+        }
+
+        .topics-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.2s;
+            background: #FF7043;
+            box-shadow: 0 2px 8px rgba(255, 112, 67, 0.2);
+        }
+
+        .topic-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 112, 67, 0.3);
+        }
+
+        .topic-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            padding: 16px 18px;
+            background: #FFE8E8;
+            color: #C2185B;
+            border-left: 4px solid #FF7043;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .success-message {
+            padding: 16px 18px;
+            background: #E8F5E9;
+            color: #2E7D32;
+            border-left: 4px solid #4CAF50;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #707070;
+            padding: 60px 40px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .input-section {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lecture Summarizer</h1>
+            <p class="subtitle">Paste a YouTube URL to get started</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <div class="content-wrapper">
+            <div class="section">
+                <div class="input-section">
+                    <input 
+                        type="text" 
+                        id="youtubeUrl" 
+                        placeholder="Paste YouTube URL here..."
+                    >
+                    <button onclick="loadVideo()">Load</button>
+                </div>
+            </div>
+
+            <div class="video-section" id="videoSection">
+                <div class="section">
+                    <div class="section-title">Video</div>
+                    <div class="video-container">
+                        <iframe 
+                            id="youtubePlayer" 
+                            src="" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+
+            <div class="topics-section" id="topicsSection">
+                <div class="section">
+                    <div class="section-title">Key Topics</div>
+                    <div class="topics-container" id="topicsContainer"></div>
+                </div>
+            </div>
+
+            <div class="empty-state" id="emptyState">
+                <p>Enter a YouTube URL above to begin</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function extractVideoId(url) {
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
+                /youtube\.com\/embed\/([^&\n?#]+)/
+            ];
+            
+            for (let pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) {
+                    return match[1];
+                }
+            }
+            return null;
+        }
+
+        function showMessage(message, type = 'error') {
+            const errorEl = document.getElementById('errorMessage');
+            const successEl = document.getElementById('successMessage');
+            
+            if (type === 'error') {
+                errorEl.textContent = message;
+                errorEl.classList.add('active');
+                successEl.classList.remove('active');
+            } else {
+                successEl.textContent = message;
+                successEl.classList.add('active');
+                errorEl.classList.remove('active');
+            }
+        }
+
+        function clearMessages() {
+            document.getElementById('errorMessage').classList.remove('active');
+            document.getElementById('successMessage').classList.remove('active');
+        }
+
+        function loadVideo() {
+            const url = document.getElementById('youtubeUrl').value.trim();
+            
+            if (!url) {
+                showMessage('Please enter a YouTube URL');
+                return;
+            }
+
+            const videoId = extractVideoId(url);
+            
+            if (!videoId) {
+                showMessage('Invalid YouTube URL');
+                return;
+            }
+
+            clearMessages();
+            const iframe = document.getElementById('youtubePlayer');
+            iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
+            
+            document.getElementById('videoSection').classList.add('active');
+            document.getElementById('emptyState').style.display = 'none';
+            showMessage('Video loaded!', 'success');
+        }
+
+        function jumpToTimestamp(seconds) {
+            const iframe = document.getElementById('youtubePlayer');
+            const message = {
+                event: 'command',
+                func: 'seekTo',
+                args: [seconds, true]
+            };
+            iframe.contentWindow.postMessage(JSON.stringify(message), '*');
+        }
+
+        function displayTopics(topics) {
+            const container = document.getElementById('topicsContainer');
+            container.innerHTML = '';
+
+            if (!topics || topics.length === 0) {
+                document.getElementById('topicsSection').classList.remove('active');
+                return;
+            }
+
+            topics.forEach(topic => {
+                const btn = document.createElement('button');
+                btn.className = 'topic-btn';
+                btn.textContent = `${topic.title} (${formatTime(topic.timestamp)})`;
+                btn.style.backgroundColor = topic.color || '#FF7043';
+                btn.onclick = () => jumpToTimestamp(topic.timestamp);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('topicsSection').classList.add('active');
+        }
+
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+
+            if (hours > 0) {
+                return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            return `${minutes}:${String(secs).padStart(2, '0')}`;
+        }
+
+        document.getElementById('youtubeUrl').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                loadVideo();
+            }
+        });
+
+        window.displayTopics = displayTopics;
+    </script>
+</body>
+</html>
