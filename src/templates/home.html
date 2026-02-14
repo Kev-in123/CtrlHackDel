@@ -49,28 +49,6 @@
                 <button onclick="processText()" style="margin-top: 12px; width: 100%;">Generate Questions</button>
             </div>
 
-            <!-- Integration / Send URL to other project files -->
-            <div class="section" id="integrationSection" style="margin-top: 12px;">
-                <div class="section-title">Send URL to project <span style="color:#4CAF50; font-weight:600;">(integration)</span></div>
-                <div class="input-section" style="border-left:4px solid #4CAF50; background:rgba(76,175,80,0.03); padding:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                    <!--
-                        Targets below are UI placeholders. Backend must expose corresponding
-                        endpoints or static file routes for the actions to succeed.
-                        See JS comments for example Flask stubs.
-                    -->
-                    <input type="text" id="integrationUrl" placeholder="Paste URL to send (YouTube or web resource)..." style="flex:1; min-width:220px;" />
-                    <select id="integrationTarget" aria-label="Select target" style="min-width:260px;">
-                        <option value="process-youtube">Process (POST /api/process-youtube)</option>
-                        <option value="process-text">Process Text (POST /api/process-text)</option>
-                        <option value="reader">Reader (POST /api/reader) — backend stub</option>
-                        <option value="open-questions">Open `questions.json` (GET /files/questions.json) — backend stub</option>
-                        <option value="open-out">Open `misc/out.txt` (GET /files/out.txt) — backend stub</option>
-                    </select>
-                    <button onclick="sendUrlToSelectedTarget()">Send URL</button>
-                </div>
-                <div class="note" style="margin-top:8px; color:#666; font-size:13px;">Tip: the UI will POST/GET to the paths shown — implement matching Flask routes to handle the requests.</div>
-            </div>
-
             <div class="video-section" id="videoSection">
                 <div class="section">
                     <div class="section-title">Video</div>
@@ -103,13 +81,11 @@
         const API_BASE_URL = 'http://localhost:5000';
         let currentMode = 'youtube';
 
-        // Integration targets: front-end mapping of UI keys -> backend paths.
-        // NOTE: these are front-end helpers only. Implement corresponding Flask
-        // routes (examples below) so the fetch/open calls succeed.
-        // Example Flask stubs (add to `main.py` or a blueprint):
-        //   @app.route('/api/reader', methods=['POST'])     # accepts {"url": "..."}
-        //   @app.route('/files/questions.json')              # return questions.json file
-        //   @app.route('/files/out.txt')                    # return misc/out.txt
+        // Integration targets: front-end mapping of keys -> backend paths.
+        // Configure `AUTO_FORWARD_ENABLED` + `AUTO_FORWARD_TARGETS` below to make the
+        // existing YouTube input automatically forward received URLs to other
+        // project endpoints. No additional UI is required — toggling the boolean
+        // and updating the targets is enough to connect to the backend.
         const INTEGRATION_TARGETS = {
             'process-youtube': { method: 'POST', path: '/api/process-youtube', desc: 'Process YouTube (existing JS handler)' },
             'process-text': { method: 'POST', path: '/api/process-text', desc: 'Process plain text' },
@@ -118,38 +94,50 @@
             'open-out': { method: 'GET', path: '/files/out.txt', desc: 'Open misc/out.txt (backend must serve file)' }
         };
 
-        // UI -> backend helper: read selected target and send the URL.
-        async function sendUrlToSelectedTarget() {
-            const url = document.getElementById('integrationUrl').value.trim();
-            const target = document.getElementById('integrationTarget').value;
+        // AUTO-FORWARD CONFIG: set to true to forward the URL from the existing
+        // YouTube input box to the targets listed in `AUTO_FORWARD_TARGETS`.
+        // (Default: disabled so nothing happens until you wire backend routes.)
+        const AUTO_FORWARD_ENABLED = false; // set to true to enable forwarding
+        const AUTO_FORWARD_TARGETS = ['process-youtube']; // keys from INTEGRATION_TARGETS
 
-            if (!url) {
-                showMessage('Please enter a URL to send', 'error');
-                return;
-            }
-            clearMessages();
-            showMessage(`Sending URL to ${target}...`, 'success');
+        // Forward the provided URL to all configured auto-targets (non-blocking).
+        async function forwardUrlToAutoTargets(url) {
+            if (!AUTO_FORWARD_ENABLED || !Array.isArray(AUTO_FORWARD_TARGETS) || AUTO_FORWARD_TARGETS.length === 0) return;
 
-            try {
-                await sendUrlToTarget(target, url);
-            } catch (err) {
-                showMessage(`Integration error: ${err.message}`, 'error');
-            }
+            const promises = AUTO_FORWARD_TARGETS.map(async (key) => {
+                const target = INTEGRATION_TARGETS[key];
+                if (!target) return Promise.resolve();
+
+                try {
+                    if (target.method === 'GET') {
+                        // perform GET silently (do not open a new tab during auto-forward)
+                        await fetch(`${API_BASE_URL}${target.path}`);
+                        return;
+                    }
+                    // reuse existing helper for POST targets
+                    await sendUrlToTarget(key, url);
+                } catch (err) {
+                    console.warn('auto-forward failed for', key, err);
+                }
+            });
+
+            await Promise.all(promises);
+            // optional: showMessage('Auto-forward complete', 'success');
         }
 
+        // Helper used by both manual and auto-forwarding. Keeps behaviour consistent.
         async function sendUrlToTarget(targetKey, url) {
             const target = INTEGRATION_TARGETS[targetKey];
             if (!target) throw new Error('Unknown integration target');
 
             if (target.method === 'GET') {
-                // For GET targets we open a new tab to the backend file URL.
                 const fileUrl = `${API_BASE_URL}${target.path}`;
+                // manual GETs open in a new tab (useful for downloading/viewing files)
                 window.open(fileUrl, '_blank');
                 showMessage(`Opened ${target.path} in a new tab (server must expose this file).`, 'success');
                 return;
             }
 
-            // POST calls
             const resp = await fetch(`${API_BASE_URL}${target.path}`, {
                 method: target.method,
                 headers: { 'Content-Type': 'application/json' },
@@ -314,6 +302,12 @@
             // Load video in iframe
             const iframe = document.getElementById('youtubePlayer');
             iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
+
+            // Auto-forward the received URL to configured targets (disabled by default).
+            // To enable: set AUTO_FORWARD_ENABLED = true and list target keys in AUTO_FORWARD_TARGETS.
+            if (AUTO_FORWARD_ENABLED) {
+                forwardUrlToAutoTargets(url).catch(err => console.warn('auto-forward failed', err));
+            }
             
             document.getElementById('videoSection').classList.add('active');
             document.getElementById('emptyState').style.display = 'none';
@@ -395,6 +389,6 @@
 
         window.displayTopics = displayTopics;
     </script>
-    <script src="js/curtime.js"></script>
+    <script src="static/js/script.js"></script>
 </body>
 </html>
