@@ -37,7 +37,7 @@ class Reader():
 
             
 
-        with open("out.json", "w") as f:
+        with open("src/out.json", "w") as f:
             output = str(out_json)
             json_quote1 = output.replace(" '", ' "')
             json_quote2 = json_quote1.replace("', ", '", ')
@@ -50,5 +50,6 @@ class Reader():
             json_space2 = json_space1.replace(r"\n", " ")
             none_null = json_space2.replace('"type": None', '"type": null')
             f.write(none_null)
+
 
 
