@@ -1,0 +1,22 @@
+[
+  {
+    "question": "What are the three primary requirements for the process of photosynthesis to occur?",
+    "difficulty": 1,
+    "topic": "Photosynthesis Basics"
+  },
+  {
+    "question": "How does the concentration of carbon dioxide in the atmosphere directly influence the rate of plant growth?",
+    "difficulty": 3,
+    "topic": "Plant Physiology"
+  },
+  {
+    "question": "Explain the chemical transition that occurs when light energy is converted into glucose within the chloroplast.",
+    "difficulty": 5,
+    "topic": "Light-Dependent Reactions"
+  },
+  {
+    "question": "Which specific wavelength of light is least effective for driving photosynthesis in green plants?",
+    "difficulty": 3,
+    "topic": "Light and Pigments"
+  }
+]

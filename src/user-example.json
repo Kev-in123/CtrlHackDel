@@ -1,0 +1,10 @@
+{
+  "user_id": "user123",
+  "momentum": 2,
+  "current_difficulty": 1,
+  "score": 0,
+  "topic_progress": {
+    "carry_over": 0,
+    "addition": 0
+  }
+}
