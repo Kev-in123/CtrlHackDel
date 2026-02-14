@@ -10,7 +10,7 @@ class Question:
     def is_correct(self, answer_index):
         return answer_index == self.correct_index
 
-        @staticmethod
+    @staticmethod
     def from_dict(data):
         return Question(
             id=data["id"],
