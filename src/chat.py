@@ -40,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(description="Generate content with Google GenAI (Gemini API)")
     parser.add_argument("--api-key", help="Google AI API key (can also be set via GEMINI_API_KEY env var)")
     parser.add_argument("--model", default="gemini-3-flash-preview", help="Model to use")
-    parser.add_argument("--prompt", default="Write a detailed 500 word paragraph about how WW2", help="Prompt / contents to generate")
+    parser.add_argument("--prompt", default="Write a short overview of thie history of China", help="Prompt / contents to generate")
     args = parser.parse_args()
 
     # Prefer the explicit CLI arg, fall back to GEMINI_API_KEY from env/.env
