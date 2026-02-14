@@ -110,5 +110,14 @@ def serve_out_txt():
     return send_from_directory(os.path.join(os.path.dirname(__file__), 'misc'), 'out.txt')
 
 
+def run(host: str = '127.0.0.1', port: int = 5000, debug: bool = True):
+    """Console entrypoint for running the Flask app.
+
+    Example (packaged):
+      quizathon            # runs on 127.0.0.1:5000
+    """
+    app.run(host=host, port=int(port), debug=debug)
+
+
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    run()
