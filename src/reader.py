@@ -31,7 +31,3 @@ class Reader():
 
         with open("src/out.txt", "w") as f:
             f.write(str(output))
-
-
-r = Reader("https://youtu.be/3MqYE2UuN24?si=EQ2dPId7E5bBimEH")
-r.clean_write()
