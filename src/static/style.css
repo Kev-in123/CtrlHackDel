@@ -656,3 +656,17 @@ button:active {
     }
 }
 
+/* Small play button override to make icon/button compact */
+.play-btn {
+    padding: 0.25rem 0.6rem !important;
+    font-size: 0.9rem !important;
+    background: #0066FF !important;
+    color: #fff !important;
+    border-radius: 0.5rem !important;
+    border-color: #004bb5 !important;
+    text-transform: none !important;
+    box-shadow: 2px 2px 0px rgba(0,0,0,0.2) !important;
+}
+
+.play-btn:active { transform: translate(2px,2px) !important; box-shadow: 0 0 0 rgba(0,0,0,0.2) !important; }
+

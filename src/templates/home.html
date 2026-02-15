@@ -192,6 +192,41 @@
                 questionText.style.color = '#0066FF';
                 questionText.textContent = `Q${index + 1}: ${q.question}`;
 
+                // Play button for voice-over
+                const playBtn = document.createElement('button');
+                playBtn.className = 'play-btn';
+                playBtn.textContent = '🔊 Play';
+                playBtn.style.marginLeft = '10px';
+                playBtn.style.fontSize = '0.9rem';
+                playBtn.style.padding = '0.2rem 0.6rem';
+                playBtn.onclick = async () => {
+                    playBtn.disabled = true;
+                    playBtn.textContent = '⏳ Loading...';
+                    try {
+                        const res = await fetch(`${API_BASE_URL}/api/question/${index}/audio`);
+                        if (!res.ok) {
+                            const err = await res.json().catch(() => ({}));
+                            showMessage(err.error || 'Failed to load audio', 'error');
+                            playBtn.disabled = false;
+                            playBtn.textContent = '🔊 Play';
+                            return;
+                        }
+                        const blob = await res.blob();
+                        const audioUrl = URL.createObjectURL(blob);
+                        const audio = new Audio(audioUrl);
+                        audio.onended = () => {
+                            playBtn.disabled = false;
+                            playBtn.textContent = '🔊 Play';
+                            URL.revokeObjectURL(audioUrl);
+                        };
+                        await audio.play();
+                    } catch (e) {
+                        showMessage(`Audio error: ${e.message}`, 'error');
+                        playBtn.disabled = false;
+                        playBtn.textContent = '🔊 Play';
+                    }
+                };
+
                 const topicDiff = document.createElement('p');
                 topicDiff.style.fontSize = '0.9rem';
                 topicDiff.style.color = '#666';
@@ -276,7 +311,14 @@
                     navDiv.appendChild(nextBtn);
                 }
 
-                questionDiv.appendChild(questionText);
+                // Header row: question text + play button
+                const headerRow = document.createElement('div');
+                headerRow.style.display = 'flex';
+                headerRow.style.alignItems = 'center';
+                headerRow.style.gap = '8px';
+                headerRow.appendChild(questionText);
+                headerRow.appendChild(playBtn);
+                questionDiv.appendChild(headerRow);
                 questionDiv.appendChild(topicDiff);
                 questionDiv.appendChild(choicesDiv);
                 questionDiv.appendChild(navDiv);

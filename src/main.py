@@ -1,9 +1,13 @@
-from flask import Flask, render_template, request, jsonify, send_from_directory
+from flask import Flask, render_template, request, jsonify, send_from_directory, Response
 import os
 import json
 
 # local imports
 from reader import Reader
+try:
+    from test_elevenlabs import synthesize_text_bytes
+except Exception:
+    synthesize_text_bytes = None
 try:
     from questions import generate_questions_from_lecture
 except Exception:
@@ -140,6 +144,37 @@ def serve_out_txt():
 
 def run(host: str = '127.0.0.1', port: int = 5000, debug: bool = True):
     app.run(host=host, port=int(port), debug=debug)
+
+
+@app.route('/api/question/<int:idx>/audio', methods=['GET'])
+def question_audio(idx: int):
+    # Return synthesized audio for a question index (0-based)
+    q_path = os.path.join(os.path.dirname(__file__), 'questions.json')
+    if not os.path.exists(q_path):
+        return jsonify(success=False, error='questions.json not found'), 404
+
+    try:
+        with open(q_path, 'r', encoding='utf-8') as fh:
+            qdata = json.load(fh)
+            questions = qdata['questions'] if isinstance(qdata, dict) and 'questions' in qdata else (qdata if isinstance(qdata, list) else [])
+    except Exception as e:
+        return jsonify(success=False, error=f'Failed to load questions: {e}'), 500
+
+    if idx < 0 or idx >= len(questions):
+        return jsonify(success=False, error='Question index out of range'), 400
+
+    question_text = questions[idx].get('question') if isinstance(questions[idx], dict) else str(questions[idx])
+    if not question_text:
+        return jsonify(success=False, error='Question text missing'), 400
+
+    if not synthesize_text_bytes:
+        return jsonify(success=False, error='Text-to-speech not available on server'), 500
+
+    try:
+        audio_bytes = synthesize_text_bytes(question_text)
+        return Response(audio_bytes, mimetype='audio/mpeg')
+    except Exception as e:
+        return jsonify(success=False, error=f'Error synthesizing audio: {e}'), 500
 
 
 if __name__ == '__main__':

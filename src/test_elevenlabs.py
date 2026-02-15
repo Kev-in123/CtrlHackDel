@@ -26,7 +26,7 @@ def synthesize_and_play(text, mute=False):
     
     # Use the official public method: text_to_speech.convert
     audio_generator = client.text_to_speech.convert(
-        voice_id="dOdGri2hgsKdUEaU09Ct",  # Sally
+        voice_id="RJj78hfDj16WYH6eSNra",  # Sally
         text=text,
         model_id="eleven_multilingual_v2",
         output_format="mp3_44100_128"
@@ -45,6 +45,18 @@ def synthesize_and_play(text, mute=False):
     with open("output.mp3", "wb") as f:
         f.write(audio_bytes)
     print("Saved to output.mp3")
+
+
+def synthesize_text_bytes(text):
+    """Return synthesized audio bytes for `text` using ElevenLabs client."""
+    audio_generator = client.text_to_speech.convert(
+        voice_id="RJj78hfDj16WYH6eSNra",  # Sally
+        text=text,
+        model_id="eleven_multilingual_v2",
+        output_format="mp3_44100_128"
+    )
+    audio_bytes = b"".join(list(audio_generator))
+    return audio_bytes
 
 def main():
     questions = load_questions()
@@ -69,4 +81,17 @@ def main():
         print("Please enter a valid number.")
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    # If arguments are provided, treat them as the text to synthesize.
+    if len(sys.argv) > 1:
+        text = ' '.join(sys.argv[1:]).strip()
+        if text:
+            try:
+                synthesize_and_play(text, mute=False)
+            except Exception as e:
+                print(f"Error synthesizing text: {e}")
+        else:
+            print("No text provided on command line.")
+    else:
+        main()
