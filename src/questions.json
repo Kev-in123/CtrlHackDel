@@ -1,121 +1,121 @@
 [
   {
-    "question": "When caught in the rain without protection, what is the primary factor determining the amount of rain hitting the top of your body?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
-    "choices": [
-      "The speed at which you are walking",
-      "The speed at which you are running",
-      "The duration you spend in the rain",
-      "The amount of time you spend stationary"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "According to the lecture, if you are not moving, what is the only source of rain hitting you?",
+    "question": "What is the primary purpose of the 11 Labs API mentioned in the lecture?",
     "difficulty": 2,
-    "topic": "Rain Physics",
+    "topic": "11 Labs API",
     "choices": [
-      "Rain from the sides",
-      "Rain from the top",
-      "Rain from below",
-      "Rain from all directions equally"
+      "To generate images from text",
+      "To convert text to speech",
+      "To translate languages",
+      "To analyze audio sentiment"
     ],
     "correct_index": 1
   },
   {
-    "question": "What happens to the amount of rain hitting the top of you per second as your horizontal speed increases?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
+    "question": "Where can you find the API reference documentation for 11 Labs?",
+    "difficulty": 2,
+    "topic": "11 Labs API Documentation",
     "choices": [
-      "It increases",
-      "It decreases",
-      "It remains constant",
-      "It depends on the wind speed"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "The lecture uses the analogy of a snowplow to explain which concept related to rain?",
-    "difficulty": 4,
-    "topic": "Rain Physics",
-    "choices": [
-      "The amount of rain hitting you from the top",
-      "The total volume of rain in a storm",
-      "The amount of rain you encounter from the side over a given distance",
-      "The rate at which rain falls"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "To minimize wetness from rain hitting you from the side over a given distance, what should you do?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
-    "choices": [
-      "Run as fast as possible",
-      "Walk slowly",
-      "Stand still",
-      "The speed doesn't matter for side rain"
-    ],
-    "correct_index": 3
-  },
-  {
-    "question": "What geometric shape is used to conceptualize the volume of rain encountered?",
-    "difficulty": 4,
-    "topic": "Rain Physics",
-    "choices": [
-      "A sphere",
-      "A cylinder",
-      "A parallelepiped",
-      "A cone"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "According to the lecture, how does moving faster through the rain affect your overall wetness?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
-    "choices": [
-      "You get drier because you spend less time in the rain",
-      "You get wetter because you encounter more rain from the side",
-      "Your wetness remains the same",
-      "It depends on whether you are walking or running"
-    ],
-    "correct_index": 1
-  },
-  {
-    "question": "What is the formula for total wetness presented in the lecture?",
-    "difficulty": 5,
-    "topic": "Rain Physics",
-    "choices": [
-      "(Wetness per second from top) / (Time in rain) + (Wetness per meter from side) / (Distance traveled)",
-      "(Wetness per second from top) * (Time in rain) + (Wetness per meter from side) * (Distance traveled)",
-      "(Wetness per second from top) + (Wetness per meter from side)",
-      "(Time in rain) / (Wetness per second from top) + (Distance traveled) / (Wetness per meter from side)"
-    ],
-    "correct_index": 1
-  },
-  {
-    "question": "To stay driest when traveling from point A to point B in the rain, what is the recommended strategy?",
-    "difficulty": 3,
-    "topic": "Rain Physics",
-    "choices": [
-      "Minimize the time spent in the rain",
-      "Minimize the distance traveled",
-      "Maximize the speed of travel",
-      "Stand still for as long as possible"
+      "On the 11 Labs homepage under 'Resources'",
+      "In the 'Settings' menu of your profile",
+      "By contacting customer support",
+      "Through a separate download link"
     ],
     "correct_index": 0
   },
   {
-    "question": "The lecture implies that the volume of a parallelepiped is independent of what factor?",
-    "difficulty": 4,
-    "topic": "Rain Physics",
+    "question": "How do you access your XI API key on the 11 Labs platform?",
+    "difficulty": 3,
+    "topic": "API Key Management",
     "choices": [
-      "Its width",
-      "Its height",
-      "Its slant",
-      "Its base area"
+      "It's automatically emailed to you after signup",
+      "You can find it in your profile settings after clicking your profile picture",
+      "It's listed in the API playground",
+      "You need to request it separately through the Discord community"
+    ],
+    "correct_index": 1
+  },
+  {
+    "question": "What is the security implication of your XI API key?",
+    "difficulty": 3,
+    "topic": "API Key Security",
+    "choices": [
+      "It should be shared with team members for collaboration",
+      "It acts like a password and should not be shown to anyone",
+      "It can be safely stored in public code repositories",
+      "It expires after 24 hours if not used"
+    ],
+    "correct_index": 1
+  },
+  {
+    "question": "What is the HTTP method used for the text-to-speech function in the 11 Labs API?",
+    "difficulty": 4,
+    "topic": "API Syntax",
+    "choices": [
+      "GET",
+      "PUT",
+      "POST",
+      "DELETE"
+    ],
+    "correct_index": 2
+  },
+  {
+    "question": "What is the base syntax for the text-to-speech endpoint in the 11 Labs API?",
+    "difficulty": 4,
+    "topic": "API Syntax",
+    "choices": [
+      "/v1/text/speech",
+      "/v1/speech/text",
+      "/v1/tts/speak",
+      "/v1/speak/text"
+    ],
+    "correct_index": 0
+  },
+  {
+    "question": "How is the text-to-speech stream endpoint differentiated from the regular text-to-speech endpoint?",
+    "difficulty": 3,
+    "topic": "API Endpoints",
+    "choices": [
+      "It uses a different HTTP method",
+      "It has '/stream' appended to the syntax",
+      "It requires a different API key",
+      "It is accessed through a separate URL"
+    ],
+    "correct_index": 1
+  },
+  {
+    "question": "Besides text-to-speech, what other API functionalities are mentioned in the lecture?",
+    "difficulty": 3,
+    "topic": "11 Labs API Features",
+    "choices": [
+      "Image generation and video editing",
+      "Language translation and summarization",
+      "Getting models, voices, and default voice settings",
+      "User authentication and payment processing"
+    ],
+    "correct_index": 2
+  },
+  {
+    "question": "What is the purpose of the API playground mentioned in the resources?",
+    "difficulty": 3,
+    "topic": "11 Labs API Tools",
+    "choices": [
+      "To download the Python library",
+      "To interact with other API users",
+      "To test API calls directly",
+      "To find documentation for older versions"
+    ],
+    "correct_index": 2
+  },
+  {
+    "question": "What is recommended to ensure successful API calls?",
+    "difficulty": 2,
+    "topic": "API Best Practices",
+    "choices": [
+      "Using the latest browser version",
+      "Having a stable internet connection",
+      "Obtaining the correct API key, Voice ID, and syntax",
+      "Running the code in a virtual machine"
     ],
     "correct_index": 2
   }

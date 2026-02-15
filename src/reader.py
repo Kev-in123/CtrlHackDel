@@ -31,4 +31,3 @@ class Reader():
 
         with open("src/misc/out.txt", "w") as f:
             f.write(str(output))
-

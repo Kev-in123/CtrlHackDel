@@ -1,54 +1,52 @@
-On those cold, rainy days when you forget
-your rain jacket or umbrella and you want
-to stay as dry as possibleÅc should you walk
-and spend more time in the rain? Or should
-you run, which means you'll be smashing into
-more raindrops from the side?
-Assuming you haven't been fully soaked yet
-and you aren't jumping into puddles, the answer
-is simple. As you move out of the way of one
-falling raindrop, you move into the way of
-another. So the amount of rain hitting the
-top of you is constant, regardless of how
-fast you're going. Alternatively, you can
-picture that the raindrops themselves are
-stationary and you (and the earth beneath
-you) are moving upwards through the rain!
-And since the volume of a parallelepiped (that's
-a 3D parallelogram) doesn't depend at all
-on its slant, then no matter how fast you're
-moving horizontally the same amount of rain
-will land on top of you each second.
-Now, if you're not moving, the rain from the
-top is all you'll get. But if you ARE moving,
-you'll also run into raindrops from the side
-and you'll get wetter. So in any given second,
-you stay driest by standing still, and the
-faster you move the wetter you become.
-But if you're trying to get from point A to
-point B, then standing still won't do you
-much good. And en route from point A to point
-B, the total amount of rain you run into from
-the side has nothing to do with how fast you're
-going - just like how a snowplow will plow
-the same amount of snow from a stretch of
-road regardless of the exact speed it drives.
-In the case of running through the rain, you
-can figure that out using parallelepipeds
-again.
-So over a given period of time, the same amount
-of rain will hit you from the top, regardless
-of how fast you're going. And over a given
-distance, you'll hit the same amount of rain
-from the side - again, regardless of how fast
-you're going.
-So your total wetness is equal to the wetness
-per second for rain from the top times the
-amount of time you spend in the rain, plus
-the wetness per meter for rain from the side
-times the number of meters you travel.
-So to stay driest getting from one point to
-another, you should try to minimize the amount
-of water falling onto you from above. And
-quite simply, that means getting out of the
-rain as fast as possible.
+hi everyone in this video I'm going to
+show you how to use 11 Labs application
+programming interface or API so first of
+all open your
+browser then go to 11
+Labs hit enter go to the
+website now once you're at the homepage
+click on this resources button and click
+on API reference now once you're here
+there is some documentation about the 11
+Labs API the API reference the API
+playground the python library and the
+Discord Community where you can interact
+with other 11 Labs API users now in the
+introduction there is a brief summary on
+how to use text to speech in 11 Labs now
+in the authentication menu it tells you
+how to get your XI API key so for that
+purpose go back to 11 Labs homepage
+click on your profile picture and click
+on profile here you will see your email
+address and your API key now don't show
+your API key to anyone as it is like a
+password to your
+profile now you can even reset it by
+just clicking on this button and your
+API key will be reset within
+settings and then down below are
+different programming commands or syntax
+that we can use for example we have the
+text to speech and the text to speech
+stream the code for text of speech is
+the word post while the syntax is slv1
+SL textor
+2core speech SL curly bracket voice and
+there is some part missing which is
+underscore ID and bracket close for
+example here in curve we can see the
+word post and after that it is the link
+now everything is same for the text to
+speech stream but we just put SL stream
+after the syntax of the text to speech
+stream and then down below here you can
+find the Syntax for different users of
+API for example to get models get voices
+get default voice settings and some
+other stuff but make sure to get the
+correct XI API key The Voice ID we will
+be using and the correct syntax so
+that's pretty much it and that's how you
+can use 11 Labs API hope you guys liked
+it thanks for watching bye
