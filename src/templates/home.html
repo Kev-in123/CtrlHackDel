@@ -22,6 +22,7 @@
                 <div class="tab-container">
                     <button class="tab-btn active" onclick="switchInputMode('youtube', this)">🎥 YouTube</button>
                     <button class="tab-btn" onclick="switchInputMode('text', this)">📝 Text</button>
+                    <button class="tab-btn" onclick="switchInputMode('quiz', this)">❓ Quiz</button>
                 </div>
             </div>
 
@@ -49,6 +50,19 @@
                 <button onclick="processText()" style="margin-top: 12px; width: 100%;">Generate Questions</button>
             </div>
 
+            <!-- Quiz Section -->
+            <div class="section" id="quizSection" style="display: none;">
+                <div id="quizContainer">
+                    <div class="quiz-header">
+                        <h2 class="section-title" id="quizTitle">Quiz</h2>
+                        <p id="quizProgress" style="color: #666; font-size: 0.9rem;"></p>
+                    </div>
+                    <div id="quizContent">
+                        <p style="text-align: center; color: #0066FF; font-weight: bold;">No questions loaded. Please process a video or text first.</p>
+                    </div>
+                </div>
+            </div>
+
             <div class="video-section" id="videoSection">
                 <div class="section">
                     <div class="section-title">Video</div>
@@ -63,13 +77,6 @@
                 </div>
             </div>
 
-            <div class="topics-section" id="topicsSection">
-                <div class="section">
-                    <div class="section-title">Key Topics</div>
-                    <div class="topics-container" id="topicsContainer"></div>
-                </div>
-            </div>
-
             <div class="empty-state" id="emptyState">
                 <p>Enter a YouTube URL above to begin</p>
             </div>
@@ -80,83 +87,6 @@
         // API Configuration
         const API_BASE_URL = 'http://localhost:5000';
         let currentMode = 'youtube';
-
-        // Integration targets: front-end mapping of keys -> backend paths.
-        // Configure `AUTO_FORWARD_ENABLED` + `AUTO_FORWARD_TARGETS` below to make the
-        // existing YouTube input automatically forward received URLs to other
-        // project endpoints. No additional UI is required — toggling the boolean
-        // and updating the targets is enough to connect to the backend.
-        const INTEGRATION_TARGETS = {
-            'process-youtube': { method: 'POST', path: '/api/process-youtube', desc: 'Process YouTube (existing JS handler)' },
-            'process-text': { method: 'POST', path: '/api/process-text', desc: 'Process plain text' },
-            'reader': { method: 'POST', path: '/api/reader', desc: 'Reader: fetch transcript and save (backend stub)' },
-            'open-questions': { method: 'GET', path: '/files/questions.json', desc: 'Open questions.json (backend must serve file)' },
-            'open-out': { method: 'GET', path: '/files/out.txt', desc: 'Open misc/out.txt (backend must serve file)' }
-        };
-
-        // AUTO-FORWARD CONFIG: set to true to forward the URL from the existing
-        // YouTube input box to the targets listed in `AUTO_FORWARD_TARGETS`.
-        // (Default: disabled so nothing happens until you wire backend routes.)
-        const AUTO_FORWARD_ENABLED = false; // set to true to enable forwarding
-        const AUTO_FORWARD_TARGETS = ['process-youtube']; // keys from INTEGRATION_TARGETS
-
-        // Forward the provided URL to all configured auto-targets (non-blocking).
-        async function forwardUrlToAutoTargets(url) {
-            if (!AUTO_FORWARD_ENABLED || !Array.isArray(AUTO_FORWARD_TARGETS) || AUTO_FORWARD_TARGETS.length === 0) return;
-
-            const promises = AUTO_FORWARD_TARGETS.map(async (key) => {
-                const target = INTEGRATION_TARGETS[key];
-                if (!target) return Promise.resolve();
-
-                try {
-                    if (target.method === 'GET') {
-                        // perform GET silently (do not open a new tab during auto-forward)
-                        await fetch(`${API_BASE_URL}${target.path}`);
-                        return;
-                    }
-                    // reuse existing helper for POST targets
-                    await sendUrlToTarget(key, url);
-                } catch (err) {
-                    console.warn('auto-forward failed for', key, err);
-                }
-            });
-
-            await Promise.all(promises);
-            // optional: showMessage('Auto-forward complete', 'success');
-        }
-
-        // Helper used by both manual and auto-forwarding. Keeps behaviour consistent.
-        async function sendUrlToTarget(targetKey, url) {
-            const target = INTEGRATION_TARGETS[targetKey];
-            if (!target) throw new Error('Unknown integration target');
-
-            if (target.method === 'GET') {
-                const fileUrl = `${API_BASE_URL}${target.path}`;
-                // manual GETs open in a new tab (useful for downloading/viewing files)
-                window.open(fileUrl, '_blank');
-                showMessage(`Opened ${target.path} in a new tab (server must expose this file).`, 'success');
-                return;
-            }
-
-            const resp = await fetch(`${API_BASE_URL}${target.path}`, {
-                method: target.method,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url })
-            });
-
-            const data = await resp.json().catch(() => ({}));
-            if (!resp.ok) {
-                throw new Error(data.error || `Request failed: ${resp.status}`);
-            }
-            showMessage(data.message || 'Success', 'success');
-        }
-
-        // Developer note: example minimal Flask handler for `/api/reader`:
-        // @app.route('/api/reader', methods=['POST'])
-        // def api_reader():
-        //     url = request.json.get('url')
-        //     r = Reader(url); r.clean_write()
-        //     return jsonify(success=True, message='transcript saved'), 200
 
         function switchInputMode(mode, el) {
             currentMode = mode;
@@ -173,15 +103,21 @@
             if (mode === 'youtube') {
                 document.getElementById('youtubeInputSection').style.display = 'block';
                 document.getElementById('textInputSection').style.display = 'none';
-            } else {
+                document.getElementById('quizSection').style.display = 'none';
+            } else if (mode === 'text') {
                 document.getElementById('youtubeInputSection').style.display = 'none';
                 document.getElementById('textInputSection').style.display = 'block';
+                document.getElementById('quizSection').style.display = 'none';
+            } else if (mode === 'quiz') {
+                document.getElementById('youtubeInputSection').style.display = 'none';
+                document.getElementById('textInputSection').style.display = 'none';
+                document.getElementById('quizSection').style.display = 'block';
+                loadQuizQuestions();
             }
 
             // Reset display
             clearMessages();
             document.getElementById('videoSection').classList.remove('active');
-            document.getElementById('topicsSection').classList.remove('active');
             document.getElementById('emptyState').style.display = 'block';
         }
 
@@ -209,12 +145,6 @@
                 
                 if (response.ok && data.success) {
                     showMessage(data.message, 'success');
-                    
-                    // Display questions as topics
-                    if (data.questions && data.questions.length > 0) {
-                        displayQuestionsAsTopics(data.questions);
-                    }
-                    
                     document.getElementById('emptyState').style.display = 'none';
                 } else {
                     showMessage(data.error || 'Failed to process text', 'error');
@@ -224,28 +154,140 @@
             }
         }
 
-        function displayQuestionsAsTopics(questions) {
-            const container = document.getElementById('topicsContainer');
+        // Load quiz questions and display them
+        async function loadQuizQuestions() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/files/questions.json`);
+                if (!response.ok) {
+                    document.getElementById('quizContent').innerHTML = '<p style="color: red; text-align: center;">No questions available. Please process a video or text first.</p>';
+                    return;
+                }
+                const questions = await response.json();
+                if (!Array.isArray(questions) || questions.length === 0) {
+                    document.getElementById('quizContent').innerHTML = '<p style="color: red; text-align: center;">No questions available.</p>';
+                    return;
+                }
+                displayQuiz(questions);
+            } catch (error) {
+                document.getElementById('quizContent').innerHTML = `<p style="color: red; text-align: center;">Error loading questions: ${error.message}</p>`;
+            }
+        }
+
+        // Display quiz questions with multiple choice and validation
+        function displayQuiz(questions) {
+            const container = document.getElementById('quizContent');
             container.innerHTML = '';
+            let currentQuestionIndex = 0;
 
-            const difficultyColors = {
-                'low': '#4CAF50',
-                'medium': '#FF9800',
-                'high': '#F44336'
-            };
+            function renderQuestion(index) {
+                if (index < 0 || index >= questions.length) return;
+                currentQuestionIndex = index;
+                const q = questions[index];
 
-            questions.forEach((q, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'topic-btn';
-                btn.textContent = `Q${index + 1}: ${q.question}`;
-                btn.style.backgroundColor = difficultyColors[q.difficulty] || '#FF7043';
-                btn.onclick = () => {
-                    alert(`Question: ${q.question}\nDifficulty: ${q.difficulty}`);
-                };
-                container.appendChild(btn);
-            });
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'quiz-question';
 
-            document.getElementById('topicsSection').classList.add('active');
+                const questionText = document.createElement('h3');
+                questionText.style.marginBottom = '1rem';
+                questionText.style.color = '#0066FF';
+                questionText.textContent = `Q${index + 1}: ${q.question}`;
+
+                const topicDiff = document.createElement('p');
+                topicDiff.style.fontSize = '0.9rem';
+                topicDiff.style.color = '#666';
+                topicDiff.style.marginBottom = '1.5rem';
+                topicDiff.textContent = `Topic: ${q.topic || 'N/A'} | Difficulty: ${q.difficulty || 'N/A'}/10`;
+
+                const choicesDiv = document.createElement('div');
+                choicesDiv.className = 'quiz-choices';
+                choicesDiv.style.display = 'flex';
+                choicesDiv.style.flexDirection = 'column';
+                choicesDiv.style.gap = '0.8rem';
+
+                const choices = q.choices || [];
+                const correctIndex = q.correct_index !== undefined ? q.correct_index : 0;
+
+                choices.forEach((choice, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.textContent = `${String.fromCharCode(65 + i)}. ${choice}`;
+                    btn.style.padding = '0.8rem 1rem';
+                    btn.style.textAlign = 'left';
+                    btn.style.backgroundColor = '#FFF9E6';
+                    btn.style.color = '#000';
+                    btn.style.border = '3px solid #999';
+                    btn.style.borderRadius = '0.6rem';
+                    btn.style.cursor = 'pointer';
+                    btn.style.fontWeight = 'bold';
+                    btn.style.transition = 'all 0.3s';
+
+                    btn.onclick = () => {
+                        // Disable all buttons after answer
+                        document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+                        if (i === correctIndex) {
+                            // Green highlight for correct
+                            btn.style.backgroundColor = '#4CAF50';
+                            btn.style.color = 'white';
+                            btn.style.borderColor = '#2E7D32';
+                        } else {
+                            // Red highlight for incorrect
+                            btn.style.backgroundColor = '#FF5252';
+                            btn.style.color = 'white';
+                            btn.style.borderColor = '#C62828';
+                        }
+
+                        // Show correct answer if user picked wrong
+                        if (i !== correctIndex) {
+                            const correctBtn = choicesDiv.children[correctIndex];
+                            if (correctBtn) {
+                                correctBtn.style.backgroundColor = '#4CAF50';
+                                correctBtn.style.color = 'white';
+                                correctBtn.style.borderColor = '#2E7D32';
+                            }
+                        }
+                    };
+
+                    choicesDiv.appendChild(btn);
+                });
+
+                // Navigation buttons
+                const navDiv = document.createElement('div');
+                navDiv.style.display = 'flex';
+                navDiv.style.gap = '1rem';
+                navDiv.style.marginTop = '2rem';
+                navDiv.style.justifyContent = 'space-between';
+
+                if (index > 0) {
+                    const prevBtn = document.createElement('button');
+                    prevBtn.textContent = '← Previous';
+                    prevBtn.style.flex = '1';
+                    prevBtn.onclick = () => renderQuestion(index - 1);
+                    navDiv.appendChild(prevBtn);
+                } else {
+                    navDiv.style.justifyContent = 'flex-end';
+                }
+
+                if (index < questions.length - 1) {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.textContent = 'Next →';
+                    nextBtn.style.flex = '1';
+                    nextBtn.onclick = () => renderQuestion(index + 1);
+                    navDiv.appendChild(nextBtn);
+                }
+
+                questionDiv.appendChild(questionText);
+                questionDiv.appendChild(topicDiff);
+                questionDiv.appendChild(choicesDiv);
+                questionDiv.appendChild(navDiv);
+                container.innerHTML = '';
+                container.appendChild(questionDiv);
+
+                // Update progress
+                document.getElementById('quizProgress').textContent = `Question ${index + 1} of ${questions.length}`;
+            }
+
+            renderQuestion(0);
         }
 
         function extractVideoId(url) {
@@ -304,12 +346,6 @@
             // Load video in iframe
             const iframe = document.getElementById('youtubePlayer');
             iframe.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
-
-            // Auto-forward the received URL to configured targets (disabled by default).
-            // To enable: set AUTO_FORWARD_ENABLED = true and list target keys in AUTO_FORWARD_TARGETS.
-            if (AUTO_FORWARD_ENABLED) {
-                forwardUrlToAutoTargets(url).catch(err => console.warn('auto-forward failed', err));
-            }
             
             document.getElementById('videoSection').classList.add('active');
             document.getElementById('emptyState').style.display = 'none';
@@ -328,11 +364,6 @@
                 
                 if (response.ok && data.success) {
                     showMessage(data.message, 'success');
-                    
-                    // Display questions as topics
-                    if (data.questions && data.questions.length > 0) {
-                        displayQuestionsAsTopics(data.questions);
-                    }
                 } else {
                     showMessage(data.error || 'Failed to process video', 'error');
                 }
@@ -341,55 +372,11 @@
             }
         }
 
-        function jumpToTimestamp(seconds) {
-            const iframe = document.getElementById('youtubePlayer');
-            const message = {
-                event: 'command',
-                func: 'seekTo',
-                args: [seconds, true]
-            };
-            iframe.contentWindow.postMessage(JSON.stringify(message), '*');
-        }
-
-        function displayTopics(topics) {
-            const container = document.getElementById('topicsContainer');
-            container.innerHTML = '';
-
-            if (!topics || topics.length === 0) {
-                document.getElementById('topicsSection').classList.remove('active');
-                return;
-            }
-
-            topics.forEach(topic => {
-                const btn = document.createElement('button');
-                btn.className = 'topic-btn';
-                btn.textContent = `${topic.title} (${formatTime(topic.timestamp)})`;
-                btn.style.backgroundColor = topic.color || '#FF7043';
-                btn.onclick = () => jumpToTimestamp(topic.timestamp);
-                container.appendChild(btn);
-            });
-
-            document.getElementById('topicsSection').classList.add('active');
-        }
-
-        function formatTime(seconds) {
-            const hours = Math.floor(seconds / 3600);
-            const minutes = Math.floor((seconds % 3600) / 60);
-            const secs = seconds % 60;
-
-            if (hours > 0) {
-                return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-            }
-            return `${minutes}:${String(secs).padStart(2, '0')}`;
-        }
-
         document.getElementById('youtubeUrl').addEventListener('keypress', function(event) {
             if (event.key === 'Enter') {
                 loadVideo();
             }
         });
-
-        window.displayTopics = displayTopics;
     </script>
     <script src="static/js/script.js"></script>
 </body>

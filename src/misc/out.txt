@@ -1,253 +1,52 @@
-in this video you will learn how to use
-the voice API from 11 Labs with a python
-code base so let's do
-this hello this is Marco speaking
-recently I've been hearing this voice a
-lot on social media platforms so I
-decided to investigate about it and I
-found out that 11 laps has this voice
-available as a service API So today
-we're going to update the AI Voice
-Assistant that we developed in previous
-videos to use this famous AI
-voice but before we proceed if you like
-this kind of content just give me a
-thumbs up share this video with your
-friends and subscribe to the channel so
-you can learn more about these AI
-Integrations and never forget that the
-more you learn the better you become and
-more value you can provide so so let's
-do this okay great so in order to use
-the 11 Labs API the first thing that we
-need to do is to create an account on 11
-laabs website so here we are on 11
-labs. so you will need to create an
-account if you don't have an account in
-my case I already have an account so
-basically I'm going to connect using my
-Google
-account and here I am on my account then
-here on the left side we go to our
-account and then you click on on the
-name and then you go to profile plus API
-key so here we can see some profile
-settings we can see our email in our API
-key so this is the API key that we're
-going to need on our codebase so we copy
-it and put on your code base so in my
-case I'm going to the code base and add
-this to a EnV file okay great so this is
-the backend code that we developed
-previously in the previous videos for
-our AI voice assistant so in order to
-use the 11 laps API the first thing that
-I'm going that I'm going to do is to
-update the EnV file so here I'm going to
-add the new 11 Labs API
-key which is this
-one perfect now what we're going to do
-so previously we created this file this
-service which receives the text and then
-it returns an object from from the a s
-poly API but now we're going to replace
-this to the 11 Labs
-service so back to the assistant service
-layer so here we can see that we in our
-code base we are
-transcoding the audio that we receive
-from front end and then we receive the
-text from the user and then we convert
-audio to text from the user and then we
-send the text to the llm
-model oh sorry let me fix this we send
-the the codebase to the the text to the
-llm
-model and then we send the text that we
-received from the llm model to the the
-voice generator so here we're going to
-to replace this to the 11 to the 11 Labs
-API so when we go here to the audio
-generation service we're going to create
-a new one to use the 11 Labs API so I'm
-going to call it 11
-labs
-audio generation
-[Music]
-service
-perfect so I'm also going to attach the
-documentation for for you to take a look
-on how to use the API from LEL laabs so
-basically it's going to be a rest
-API and then I'm also going to reuse
-some of the code P that we created
-previously for this we're going we're
-going to need the request library from
-python we're going to need the OS
-library to read the
-EnV variable which is the 11 Labs API
-and we're also going to use this
-function that we created previously
-which is basically to create a unique
-temporary file path in our machine so
-basically we read the TMP folder from
-Cur machine and then we append a unique
-name using uid and then some suffix for
-you basically this is the utility
-function that we created for generating
-unique file paths in our current machine
-so we're going to use this to created
-the file which is going to contain the
-generated audio from 11
-Labs
-perfect so after doing this what we need
-to do we need to create a function to
-return the API key from 11 Labs which is
-the 11lbs API key that we defined in our
-EnV
-file
-perfect so the next thing that we need
-to do is to create a function to return
-all the voice IDs from 11 Labs so we can
-actually get the ID from the voice that
-we want to use in my case I want to use
-a voice called
-adom test one two three let me
-see test
-123 yeah so this is the voice that I
-want to use which is called Adam so in
-order to use this voice what we need to
-do we need to find the ID for this
-voice so here created the function get
-all voice IDs to see The Voice ID for
-the Adams voice so let's make a test
-here if name equals
-Main and then what I'm going to do I'm
-going to call the function get all voice
-IDs but first we need to to populate the
-the this environment variable and we
-also created previously the code base to
-fill all the environment variables which
-is this project config so basically here
-I'm configuring the application using
-the EnV Library so so basically when
-when whenever we call this setup app
-config we we're calling the load. EnV to
-load all the environment variables from
-the EnV file we're also configuring
-these environment variables here for the
-open AI library for the llm model so
-let's go back here to our new service
-and then I'm going to import from
-Project config
-import setup app config so here we're
-going to call the setup app config to
-load the environment variables and then
-we're going to print all the voice IDs
-from 11
-Labs perfect so as you can see these are
-the voice IDs available in the their
-API so the one that would that I want to
-use is called
-atom which is atom this one so this is
-the voice that I want to use so now what
-we need to do I'm going to create a
-similar function to what to what we did
-before using Amazon poly but now I'm
-going to use the 11 laps
-API so this is the code base
-basically so we need to convert the text
-to audio so basically we're making an
-API call to the 11 Labs API so we need
-to pass these
-parameters and let me set up the the
-URL
-so this is the voice ID The Voice ID
-that I'm using here is basically the the
-ID from Adam I'm going to pass this
-actually as a
-parameter voice
-ID which is this one
-here and then we pass the URL which is
-the api. 111 labs.
-version one text to speech and then we
-pass the voice ID in this case I'm going
-to use the voice ID from called Adam and
-this is the ID for The
-Voice perfect so in this case actually
-I'm making some small some small changes
-I'm not returning the object from the
-API call I'm just returning the file
-from the current machine which contains
-the saved file so basically we are
-reading the the we're making the call to
-the API and then we're saving the audio
-file that we received from the API into
-the local machine and then here we are
-returning the path to the file in the
-locco
-machine and that's pretty much
-it and that's it what we need to do now
-let's go back to the to our assistant
-service layer and then we're going to
-replace the last step which is to
-generate the
-audio so here we have the AI text reply
-that we receed received from the open AI
-API now we're going to load from audio
-handling do 11 Labs API import con
-convert text to
-audio
-perfect so now let's call the API
-from from 11 labs and then here instead
-of instead of receiving the object which
-contains the data we're actually going
-to return directly the the gener erated
-audio file path which is this one so
-then we just return
-it
-perfect now let's test our
-application okay great so this is the
-front end that we created previously so
-what I did so far is I started the front
-end and and I connected the front end
-with the local version of our back end
-so the back end is running using the 11
-Labs API so let's make a quick test here
-so I'm going to say
-here hello who are
-[Music]
-you greetings I am an AI created to
-assist and engage in conversation with
-you how can I help you
-today and that's it so this is the model
-working from 11 Labs API and this mod is
-actually quite powerful if I start using
-different languages that the model was
-strained we can actually use the model
-in different languages without making
-any changes on the code base so for
-example if I start speaking in
-Portuguese you should be able to
-recognize it as well for
-[Music]
-example
-[Music]
-follow
-as you can see the model is actually
-able to to respond in many different
-languages as long as the model was
-training on that language I'm going to
-attach a link for you in the description
-so you can see the different languages
-that the the models were trained the
-open AI model The Whisper model which is
-actually translating my voice to text
-and the final model which generates the
-the text to voice which is actually
-played here in the browser and that's
-pretty much it now we know how to use
-the 11 Labs API using a python
-codebase I hope you liked it and I see
-you in the next
-time
+hi everyone in this video I'm going to
+show you how to use 11 Labs application
+programming interface or API so first of
+all open your
+browser then go to 11
+Labs hit enter go to the
+website now once you're at the homepage
+click on this resources button and click
+on API reference now once you're here
+there is some documentation about the 11
+Labs API the API reference the API
+playground the python library and the
+Discord Community where you can interact
+with other 11 Labs API users now in the
+introduction there is a brief summary on
+how to use text to speech in 11 Labs now
+in the authentication menu it tells you
+how to get your XI API key so for that
+purpose go back to 11 Labs homepage
+click on your profile picture and click
+on profile here you will see your email
+address and your API key now don't show
+your API key to anyone as it is like a
+password to your
+profile now you can even reset it by
+just clicking on this button and your
+API key will be reset within
+settings and then down below are
+different programming commands or syntax
+that we can use for example we have the
+text to speech and the text to speech
+stream the code for text of speech is
+the word post while the syntax is slv1
+SL textor
+2core speech SL curly bracket voice and
+there is some part missing which is
+underscore ID and bracket close for
+example here in curve we can see the
+word post and after that it is the link
+now everything is same for the text to
+speech stream but we just put SL stream
+after the syntax of the text to speech
+stream and then down below here you can
+find the Syntax for different users of
+API for example to get models get voices
+get default voice settings and some
+other stuff but make sure to get the
+correct XI API key The Voice ID we will
+be using and the correct syntax so
+that's pretty much it and that's how you
+can use 11 Labs API hope you guys liked
+it thanks for watching bye

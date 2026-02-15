@@ -1,122 +1,122 @@
 [
   {
-    "question": "What is the primary service discussed in the lecture for generating AI voices?",
+    "question": "What is the primary purpose of the 11 Labs API mentioned in the lecture?",
     "difficulty": 2,
-    "topic": "AI Voice Generation",
+    "topic": "11 Labs API",
     "choices": [
-      "Google Cloud Text-to-Speech",
-      "Amazon Polly API",
-      "11 Labs Voice API",
-      "Microsoft Azure Speech Service"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "What programming language is used to interact with the 11 Labs API in the lecture?",
-    "difficulty": 1,
-    "topic": "API Integration",
-    "choices": [
-      "JavaScript",
-      "Python",
-      "Java",
-      "Ruby"
+      "To generate images from text",
+      "To convert text to speech",
+      "To translate languages",
+      "To analyze audio sentiment"
     ],
     "correct_index": 1
   },
   {
-    "question": "Where do you obtain the API key for 11 Labs?",
+    "question": "Where can you find the API reference documentation for 11 Labs?",
     "difficulty": 2,
+    "topic": "11 Labs API Documentation",
+    "choices": [
+      "On the 11 Labs homepage under 'Resources'",
+      "In the 'Settings' menu of your profile",
+      "By contacting customer support",
+      "Through a separate download link"
+    ],
+    "correct_index": 0
+  },
+  {
+    "question": "How do you access your XI API key on the 11 Labs platform?",
+    "difficulty": 3,
     "topic": "API Key Management",
     "choices": [
-      "From the 11 Labs website profile settings",
-      "By contacting 11 Labs customer support",
-      "Through a developer portal on GitHub",
-      "It is automatically generated upon account creation"
-    ],
-    "correct_index": 0
-  },
-  {
-    "question": "How is the 11 Labs API key typically stored in a Python codebase for security?",
-    "difficulty": 3,
-    "topic": "Environment Variables",
-    "choices": [
-      "Directly in the script",
-      "In a public configuration file",
-      "Within an .env file",
-      "Hardcoded in a separate module"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "What existing component of the AI Voice Assistant is being updated to use the 11 Labs API?",
-    "difficulty": 3,
-    "topic": "Codebase Refactoring",
-    "choices": [
-      "The text-to-speech service",
-      "The large language model integration",
-      "The audio generation service",
-      "The user input processing module"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "Which Python libraries are mentioned as necessary for using the 11 Labs API?",
-    "difficulty": 4,
-    "topic": "Python Libraries",
-    "choices": [
-      "requests, json, and time",
-      "os, requests, and uuid",
-      "numpy, pandas, and scipy",
-      "flask, django, and sqlalchemy"
+      "It's automatically emailed to you after signup",
+      "You can find it in your profile settings after clicking your profile picture",
+      "It's listed in the API playground",
+      "You need to request it separately through the Discord community"
     ],
     "correct_index": 1
   },
   {
-    "question": "What is the purpose of the `os` library in this context?",
+    "question": "What is the security implication of your XI API key?",
     "difficulty": 3,
-    "topic": "Python Libraries",
+    "topic": "API Key Security",
     "choices": [
-      "To make HTTP requests",
-      "To handle file operations",
-      "To read environment variables",
-      "To generate unique identifiers"
-    ],
-    "correct_index": 2
-  },
-  {
-    "question": "What utility function is created to help manage audio files?",
-    "difficulty": 4,
-    "topic": "File Management",
-    "choices": [
-      "A function to compress audio files",
-      "A function to create unique temporary file paths",
-      "A function to convert audio formats",
-      "A function to upload audio to cloud storage"
+      "It should be shared with team members for collaboration",
+      "It acts like a password and should not be shown to anyone",
+      "It can be safely stored in public code repositories",
+      "It expires after 24 hours if not used"
     ],
     "correct_index": 1
   },
   {
-    "question": "How are unique file paths generated in the lecture's utility function?",
-    "difficulty": 5,
-    "topic": "File Management",
+    "question": "What is the HTTP method used for the text-to-speech function in the 11 Labs API?",
+    "difficulty": 4,
+    "topic": "API Syntax",
     "choices": [
-      "Using the current date and time",
-      "Appending a timestamp to a base name",
-      "Using a UUID (Universally Unique Identifier)",
-      "Sequentially numbering files"
+      "GET",
+      "PUT",
+      "POST",
+      "DELETE"
     ],
     "correct_index": 2
   },
   {
-    "question": "What specific voice ID is mentioned as an example the speaker wants to use?",
-    "difficulty": 3,
-    "topic": "Voice Selection",
+    "question": "What is the base syntax for the text-to-speech endpoint in the 11 Labs API?",
+    "difficulty": 4,
+    "topic": "API Syntax",
     "choices": [
-      "Adam123",
-      "TestVoice001",
-      "MarcoSpeaking",
-      "ElevenLabsDefault"
+      "/v1/text/speech",
+      "/v1/speech/text",
+      "/v1/tts/speak",
+      "/v1/speak/text"
     ],
     "correct_index": 0
+  },
+  {
+    "question": "How is the text-to-speech stream endpoint differentiated from the regular text-to-speech endpoint?",
+    "difficulty": 3,
+    "topic": "API Endpoints",
+    "choices": [
+      "It uses a different HTTP method",
+      "It has '/stream' appended to the syntax",
+      "It requires a different API key",
+      "It is accessed through a separate URL"
+    ],
+    "correct_index": 1
+  },
+  {
+    "question": "Besides text-to-speech, what other API functionalities are mentioned in the lecture?",
+    "difficulty": 3,
+    "topic": "11 Labs API Features",
+    "choices": [
+      "Image generation and video editing",
+      "Language translation and summarization",
+      "Getting models, voices, and default voice settings",
+      "User authentication and payment processing"
+    ],
+    "correct_index": 2
+  },
+  {
+    "question": "What is the purpose of the API playground mentioned in the resources?",
+    "difficulty": 3,
+    "topic": "11 Labs API Tools",
+    "choices": [
+      "To download the Python library",
+      "To interact with other API users",
+      "To test API calls directly",
+      "To find documentation for older versions"
+    ],
+    "correct_index": 2
+  },
+  {
+    "question": "What is recommended to ensure successful API calls?",
+    "difficulty": 2,
+    "topic": "API Best Practices",
+    "choices": [
+      "Using the latest browser version",
+      "Having a stable internet connection",
+      "Obtaining the correct API key, Voice ID, and syntax",
+      "Running the code in a virtual machine"
+    ],
+    "correct_index": 2
   }
 ]
